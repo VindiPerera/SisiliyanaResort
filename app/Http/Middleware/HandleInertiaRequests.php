@@ -17,6 +17,7 @@ class HandleInertiaRequests extends Middleware
             'staff' => fn () => $request->user() ? [
                 'name' => $request->user()->name,
                 'prices' => $request->user()->role->managesPrices(),
+                'accounts' => $request->user()->role->seesAccounts(),
             ] : null,
             'flash' => fn () => ['success' => $request->hasSession() ? $request->session()->get('success') : null],
         ];

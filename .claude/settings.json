@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(DB_DATABASE=sisiliyana php artisan tinker --execute='echo Schema::hasTable\\(\"gallery_photos\"\\)?\"yes\":\"no\", \" \", Schema::hasColumn\\(\"room_types\",\"photos\"\\)?\"yes\":\"no\";')",
+      "Bash(cd /home/nushan/JaanNetwork/SisiliyanaResort; *)",
+      "Bash(grep -vE '\\\\.\\(png|jpe?g|webp|svg|ico|woff2?\\)$')",
+      "Bash(timeout 200 env DB_CONNECTION=mysql php artisan test --testsuite=Feature)",
+      "Bash(sed -i \"s/->assertSee\\('RCT-000001'\\)/->assertSee\\(Payment::sole\\(\\)->number\\(\\)\\)/; s/->toContain\\('RCT-000001'\\)/->toContain\\(Payment::sole\\(\\)->number\\(\\)\\)/\" tests/Feature/BillingTest.php)",
+      "Bash(DB_CONNECTION=mysql timeout 280 php artisan test --testsuite=Feature)",
+      "Bash(vendor/bin/pint --dirty)",
+      "Bash(python3 -c \"import playwright; print\\('py'\\)\")",
+      "Bash(npm ls *)",
+      "Bash(npm run *)"
+    ],
+    "additionalDirectories": [
+      "/home/nushan/JaanNetwork/SisiliyanaResort/public/images/uploads"
+    ]
+  }
+}

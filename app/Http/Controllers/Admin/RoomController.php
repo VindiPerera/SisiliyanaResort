@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Actions\StorePhoto;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
+use App\Models\Package;
 use App\Models\RoomType;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -63,6 +64,10 @@ class RoomController extends Controller
             throw ValidationException::withMessages(['delete' => 'This room has bookings. Untick “Show on website” to hide it instead.']);
         }
 
+        if (Package::where('room_type_id', $room->id)->exists()) {
+            throw ValidationException::withMessages(['delete' => 'Delete this room’s packages first.']);
+        }
+
         $room->delete();
         StorePhoto::delete(...($room->photos ?? []));
 
@@ -78,6 +83,7 @@ class RoomController extends Controller
             'quantity' => ['required', 'integer', 'between:0,100'],
             'price' => ['nullable', 'integer', 'between:1,10000000'],
             'summary' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string', 'max:5000'],
             'amenities' => ['nullable', 'string', 'max:2000'],
             'tags' => ['array'],
             'tags.*' => ['in:couple,family,suite,view'],

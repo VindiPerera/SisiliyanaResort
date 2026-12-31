@@ -29,6 +29,18 @@ enum Role: string
         return $this !== self::Accounts && in_array($type, $this->bookingTypes(), true);
     }
 
+    /** Taking money. Accounts may bill even though they cannot change a booking. */
+    public function canBill(string $type): bool
+    {
+        return in_array($type, $this->bookingTypes(), true);
+    }
+
+    /** Reports, expenses and the overview of all money. */
+    public function seesAccounts(): bool
+    {
+        return $this === self::Owner || $this === self::Accounts;
+    }
+
     public function managesPrices(): bool
     {
         return $this === self::Owner;

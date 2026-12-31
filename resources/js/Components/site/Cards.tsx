@@ -18,13 +18,14 @@ export function RoomCard({ room }: { room: Room }) {
     );
 }
 
-export function PhotoCard({ image, title, children }: { image: string | null; title: string; children: ReactNode }) {
+export function PhotoCard({ image, title, href, children }: { image: string | null; title: string; href?: string; children: ReactNode }) {
     return (
         <article className="lift flex flex-col overflow-hidden rounded-card border border-line bg-surface">
             <img src={image ?? fallbackPhoto} alt={title} loading="lazy" className="aspect-4/3 w-full object-cover" />
             <div className="flex flex-1 flex-col gap-3 p-6">
                 <h3 className="font-display text-3xl font-bold text-gold-light">{title}</h3>
                 {children}
+                {href && <Link href={href} className="text-center font-extrabold text-gold-light">Full details →</Link>}
             </div>
         </article>
     );

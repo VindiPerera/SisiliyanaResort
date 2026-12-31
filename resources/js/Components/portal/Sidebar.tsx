@@ -2,7 +2,7 @@ import { Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import { cn } from '@/lib/cn';
 
-type Staff = { name: string; prices: boolean } | null;
+type Staff = { name: string; prices: boolean; accounts: boolean } | null;
 
 const modules = [
     ['/admin', 'Dashboard'],
@@ -11,6 +11,9 @@ const modules = [
     ['/admin/bookings?type=dayout', 'Day-outs'],
     ['/admin/bookings?type=wedding', 'Weddings'],
     ['/admin/bookings?type=table', 'Tables'],
+    ['/admin/billing', 'Billing'],
+    ['/admin/expenses', 'Expenses'],
+    ['/admin/reports', 'Reports'],
     ['/admin/rooms', 'Manage rooms'],
     ['/admin/packages', 'Manage packages'],
     ['/admin/gallery', 'Manage gallery'],
@@ -31,7 +34,8 @@ export function Sidebar({ current }: { current?: string }) {
                 <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="ml-auto cursor-pointer px-2 py-3 font-extrabold text-gold-light md:hidden">{open ? 'Close' : 'Menu'}</button>
             </div>
             <nav aria-label="Portal" className={cn('flex-col gap-1 md:flex', open ? 'flex' : 'hidden')}>
-                {modules.filter(([href]) => !['/admin/rooms', '/admin/packages', '/admin/gallery'].includes(href) || props.staff?.prices !== false).map(([href, label]) => {
+                {modules.filter(([href]) => (!['/admin/rooms', '/admin/packages', '/admin/gallery'].includes(href) || props.staff?.prices !== false)
+                    && (!['/admin/billing', '/admin/expenses', '/admin/reports'].includes(href) || props.staff?.accounts !== false)).map(([href, label]) => {
                     const [base, query] = href.split('?');
                     const active = base === '/admin' ? path === base : path.startsWith(base) && (base !== '/admin/bookings' || query?.split('=')[1] === type);
 

@@ -45,3 +45,11 @@ php artisan test
 npm run typecheck
 npm run build
 ```
+
+## Billing and receipts
+
+- Money is taken on the booking page: part or full payment, before arrival, at the desk or after check-out. Payments are never deleted; the owner voids a wrong one with a reason.
+- Every receipt and bill has a PDF (to send to the guest) and a narrow page for the receipt printer. Install the printer on the desk computer, choose it in the print window, and set margins to none. For 58 mm paper set `RECEIPT_WIDTH_MM=58` in `.env`.
+- Amounts are whole rupees. No tax or service charge is added automatically; add it as a bill line.
+- Billing, Expenses and Reports are for the owner and accounts roles.
+- After updating: `composer install`, `php artisan migrate`, `npm run build`.

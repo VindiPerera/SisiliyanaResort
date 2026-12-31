@@ -16,7 +16,7 @@ export default function Wedding({ weddings }: { weddings: Package[] }) {
             <Section title="Wedding packages" intro="Tell us your guest count and we will prepare a quotation.">
                 <div className="grid gap-6 md:grid-cols-3">
                     {weddings.map((w) => (
-                        <PhotoCard key={w.name} image={w.photo} title={w.name}>
+                        <PhotoCard key={w.name} image={w.photo} title={w.name} href={`/packages/${w.id}`}>
                             <p className="text-muted-dark">{w.text}</p>
                             <p className="font-extrabold">{price(w.price, 'per plate')}</p>
                             <CallAction label="Call about this package" />

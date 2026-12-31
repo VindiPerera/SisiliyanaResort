@@ -16,7 +16,7 @@ export default function Packages({ packages }: { packages: Item[] }) {
     return (
         <PortalLayout title="Manage packages" action={<ButtonLink href="/admin/packages/create" variant="portal">Add package</ButtonLink>}>
             <FormError errors={errors as Record<string, string>} />
-            {([['dayout', 'Day-out packages'], ['wedding', 'Wedding hall packages'], ['special', 'Special packages']] as const).map(([kind, title]) => (
+            {([['room', 'Room packages'], ['dayout', 'Day-out packages'], ['wedding', 'Wedding hall packages'], ['special', 'Special packages']] as const).map(([kind, title]) => (
                 <Panel key={kind} title={title}>
                     <DataTable columns={['Photo', 'Name', 'Price', 'Date', 'On website', '']} empty={<StateBlock kind="empty" />} rows={packages.filter((p) => p.kind === kind).map((p) => [
                         <img src={p.photo ?? fallbackPhoto} alt="" className="h-14 w-20 rounded-lg object-cover" />,

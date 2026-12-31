@@ -6,9 +6,9 @@ import { Input, Select, Textarea } from '@/Components/ui/Field';
 import { FormError } from '@/Components/ui/FormError';
 import { StateBlock } from '@/Components/ui/States';
 import PortalLayout from '@/Layouts/PortalLayout';
-import { today, typeLabels } from '@/lib/bookings';
+import { lkr, today, typeLabels } from '@/lib/bookings';
 
-type Props = { types: string[]; roomTypes: { id: number; name: string }[]; packages: { id: number; name: string; kind: string }[]; times: string[] };
+type Props = { types: string[]; roomTypes: { id: number; name: string }[]; packages: { id: number; name: string; kind: string; room_type_id: number | null; price: number | null; unit: string }[]; times: string[] };
 
 export default function NewBooking({ types, roomTypes, packages, times }: Props) {
     const form = useForm({ type: types[0] ?? '', room_type_id: String(roomTypes[0]?.id ?? ''), package_id: '', rooms: '1', date: '', end_date: '', time: '', guests: '2', children: '0', name: '', phone: '', email: '', notes: '' });
@@ -29,7 +29,15 @@ export default function NewBooking({ types, roomTypes, packages, times }: Props)
                 <form onSubmit={submit} className="grid grid-cols-1 max-w-3xl gap-4 sm:grid-cols-2">
                     <div className="sm:col-span-2"><FormError errors={form.errors} /></div>
                     <Select label="Type" value={type} onChange={(e) => form.setData({ ...form.data, type: e.target.value, package_id: '' })}>{types.map((t) => <option key={t} value={t}>{typeLabels[t]}</option>)}</Select>
-                    {type === 'room' && <Select label="Room type" {...field('room_type_id')}>{roomTypes.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</Select>}
+                    {type === 'room' && (
+                        <>
+                            <Select label="Room type" value={form.data.room_type_id} error={form.errors.room_type_id} onChange={(e) => form.setData({ ...form.data, room_type_id: e.target.value, package_id: '' })}>{roomTypes.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</Select>
+                            <Select label="Room package (optional)" {...field('package_id')}>
+                                <option value="">Room only</option>
+                                {packages.filter((p) => p.kind === 'room' && String(p.room_type_id) === form.data.room_type_id).map((p) => <option key={p.id} value={p.id}>{p.name}{p.price !== null && ` · ${lkr(p.price)} ${p.unit}`}</option>)}
+                            </Select>
+                        </>
+                    )}
                     {(type === 'dayout' || type === 'wedding') && (
                         <Select label="Package" required={type === 'dayout'} {...field('package_id')}>
                             <option value="">Choose</option>

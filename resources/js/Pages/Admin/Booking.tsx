@@ -7,19 +7,23 @@ import { FormError } from '@/Components/ui/FormError';
 import { StatusBadge } from '@/Components/ui/StatusBadge';
 import type { Status } from '@/Components/ui/StatusBadge';
 import PortalLayout from '@/Layouts/PortalLayout';
-import { money, typeLabels } from '@/lib/bookings';
+import { BillingPanels } from '@/Components/portal/BillingPanels';
+import type { Billing } from '@/Components/portal/BillingPanels';
+import { lkr, money, typeLabels } from '@/lib/bookings';
 import type { Row } from '@/lib/bookings';
 
 type Detail = Row & { email: string | null; notes: string | null; staff_notes: string | null; children: number; rooms: number | null; source: string; created: string };
 
 const actions: Record<string, string> = { confirmed: 'Confirm', checked_in: 'Check in', checked_out: 'Check out', cancelled: 'Cancel booking', no_show: 'Mark no-show' };
 
-export default function Booking({ booking: b, next, canEdit }: { booking: Detail; next: string[]; canEdit: boolean }) {
+export default function Booking({ booking: b, next, canEdit, billing }: { booking: Detail; next: string[]; canEdit: boolean; billing: Billing }) {
     const { errors } = usePage().props;
     const form = useForm({ total: b.total?.toString() ?? '', staff_notes: b.staff_notes ?? '' });
 
     const change = (status: string) => {
         if (['cancelled', 'no_show'].includes(status) && !window.confirm(`${actions[status]}? This cannot be undone.`)) return;
+        // Paying after check-out is allowed, but should not happen by accident.
+        if (status === 'checked_out' && (billing.balance ?? 0) > 0 && !window.confirm(`${lkr(billing.balance)} is still unpaid. Check out anyway?`)) return;
         router.post(`/admin/bookings/${b.id}/status`, { status }, { preserveScroll: true });
     };
 
@@ -64,6 +68,7 @@ export default function Booking({ booking: b, next, canEdit }: { booking: Detail
                     </Panel>
                 )}
             </div>
+            <BillingPanels bookingId={b.id} calledOff={['cancelled', 'no_show'].includes(b.status)} billing={billing} />
         </PortalLayout>
     );
 }

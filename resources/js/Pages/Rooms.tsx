@@ -6,11 +6,12 @@ import { PageHero } from '@/Components/site/PageHero';
 import { Section } from '@/Components/site/Section';
 import { Pills } from '@/Components/ui/Pills';
 import SiteLayout from '@/Layouts/SiteLayout';
-import type { Room } from '@/lib/content';
+import { RoomPackages } from '@/Components/site/RoomPackages';
+import type { Package, Room } from '@/lib/content';
 
 const filters = { 'All rooms': '', Couple: 'couple', Family: 'family', Suites: 'suite', 'With view': 'view' } as const;
 
-export default function Rooms({ rooms }: { rooms: Room[] }) {
+export default function Rooms({ rooms, roomPackages }: { rooms: Room[]; roomPackages: Package[] }) {
     const [filter, setFilter] = useState<keyof typeof filters>('All rooms');
     const tag = filters[filter];
 
@@ -24,6 +25,7 @@ export default function Rooms({ rooms }: { rooms: Room[] }) {
                     {rooms.filter((r) => !tag || r.tags.includes(tag)).map((r) => <RoomCard key={r.slug} room={r} />)}
                 </div>
             </Section>
+            <RoomPackages packages={roomPackages} />
             <ClosingBand title="Not sure which room?" text="Tell us who is coming and we will suggest one." />
         </SiteLayout>
     );

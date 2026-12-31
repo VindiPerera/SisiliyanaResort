@@ -13,10 +13,10 @@ type Editable = Room & { quantity: number; is_published: boolean };
 export default function RoomForm({ room }: { room: Editable | null }) {
     const form = useForm({
         name: room?.name ?? '', bed: room?.bed ?? '', sleeps: String(room?.sleeps ?? 2), quantity: String(room?.quantity ?? 1),
-        price: room?.price?.toString() ?? '', summary: room?.summary ?? '', amenities: room?.amenities.join('\n') ?? '',
+        price: room?.price?.toString() ?? '', summary: room?.summary ?? '', description: room?.description ?? '', amenities: room?.amenities.join('\n') ?? '',
         tags: room?.tags ?? [], is_published: room?.is_published ?? true, keep: room?.photos ?? [], new_photos: [] as File[],
     });
-    const field = (name: 'name' | 'bed' | 'sleeps' | 'quantity' | 'price' | 'summary' | 'amenities') => ({
+    const field = (name: 'name' | 'bed' | 'sleeps' | 'quantity' | 'price' | 'summary' | 'description' | 'amenities') => ({
         value: form.data[name], onChange: (e: { target: { value: string } }) => form.setData(name, e.target.value), error: form.errors[name],
     });
     const toggle = (list: string[], value: string) => (list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
@@ -39,6 +39,7 @@ export default function RoomForm({ room }: { room: Editable | null }) {
                     <Input label="How many rooms of this type" type="number" min={0} required {...field('quantity')} />
                     <Input label="Price per night (LKR, empty = Call for rates)" type="number" min={1} {...field('price')} />
                     <Input label="Short description" required {...field('summary')} />
+                    <div className="sm:col-span-2"><Textarea label="Full description (shown on the room page)" rows={5} {...field('description')} /></div>
                     <div className="sm:col-span-2"><Textarea label="Amenities (one per line)" rows={6} {...field('amenities')} /></div>
                     <fieldset className="flex flex-wrap gap-4 text-sm sm:col-span-2">
                         <legend className="mb-1 text-xs font-extrabold">Website filters</legend>

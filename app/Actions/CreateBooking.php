@@ -27,11 +27,15 @@ class CreateBooking
                 self::fail('rooms', 'Sold out on these dates. Try other dates or call us.');
             }
 
-            if ($data['guests'] + ($data['children'] ?? 0) > $type->sleeps * $data['rooms']) {
+            if ($type->sleeps * $data['rooms'] < $data['guests'] + ($data['children'] ?? 0)) {
                 self::fail('guests', "A {$type->name} sleeps {$type->sleeps}. Add another room.");
             }
 
-            $booking = $this->save('room', $data, $type->price === null ? null : $type->price * count($nights) * $data['rooms']);
+            $package = isset($data['package_id']) ? self::roomPackage($type, $data, count($nights)) : null;
+            $price = $package ? $package->price : $type->price;
+            $times = $package?->unit === 'per stay' ? 1 : count($nights);
+
+            $booking = $this->save('room', $data, $price === null ? null : $price * $times * $data['rooms']);
 
             foreach (array_slice($free, 0, $data['rooms']) as $unit) {
                 foreach ($nights as $night) {
@@ -87,6 +91,26 @@ class CreateBooking
     public function table(array $data): Booking
     {
         return $this->save('table', $data, null);
+    }
+
+    private static function roomPackage(RoomType $type, array $data, int $nights): Package
+    {
+        $package = Package::where('kind', 'room')->where('room_type_id', $type->id)->find($data['package_id'])
+            ?? self::fail('package_id', 'That package is not for this room.');
+
+        if (($package->valid_from && $data['date'] < $package->valid_from->toDateString()) || ($package->valid_to && $data['date'] > $package->valid_to->toDateString())) {
+            self::fail('package_id', 'This package is not offered on that date.');
+        }
+
+        if ($package->min_nights && $nights < $package->min_nights) {
+            self::fail('end_date', "This package needs at least {$package->min_nights} nights.");
+        }
+
+        if ($package->max_guests && $package->max_guests * $data['rooms'] < $data['guests'] + ($data['children'] ?? 0)) {
+            self::fail('guests', "This package is for {$package->max_guests} guests a room.");
+        }
+
+        return $package;
     }
 
     /** Room numbers (1..quantity) that are free for every one of the nights. */

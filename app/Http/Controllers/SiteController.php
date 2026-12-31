@@ -19,10 +19,10 @@ class SiteController extends Controller
             // Rooms and packages are edited in the portal, so they come from the database.
             $props[$key] = match ($key) {
                 'rooms' => RoomType::where('is_published', true)->orderBy('id')->get(),
+                'roomPackages' => self::packages('room'),
                 'dayouts' => self::packages('dayout'),
                 'weddings' => self::packages('wedding'),
-                // Specials disappear once their date has passed.
-                'specials' => self::packages('special')->filter(fn ($p) => ! $p->event_date || $p->event_date->gte(today()))->values(),
+                'specials' => self::packages('special'),
                 'gallery' => GalleryPhoto::orderBy('id')->get(),
                 default => config("content.$key"),
             };
@@ -38,14 +38,14 @@ class SiteController extends Controller
 
     public function rooms(): Response
     {
-        return $this->page('Rooms', ['rooms']);
+        return $this->page('Rooms', ['rooms', 'roomPackages']);
     }
 
     public function room(string $slug): Response
     {
         $room = RoomType::where('is_published', true)->where('slug', $slug)->firstOrFail();
 
-        return $this->page('RoomDetail', ['rooms'], ['room' => $room]);
+        return $this->page('RoomDetail', ['rooms'], ['room' => $room, 'roomPackages' => self::packages('room')->where('room_type_id', $room->id)->values()]);
     }
 
     public function restaurant(): Response
@@ -88,8 +88,13 @@ class SiteController extends Controller
         return $this->page('Faq', ['faqs']);
     }
 
+    public function package(int $id): Response
+    {
+        return $this->page('PackageDetail', [], ['item' => Package::onSite()->with('roomType:id,name,slug,bed,sleeps')->findOrFail($id)]);
+    }
+
     private static function packages(string $kind)
     {
-        return Package::where('kind', $kind)->where('is_published', true)->orderBy('id')->get();
+        return Package::onSite()->where('kind', $kind)->orderBy('id')->get();
     }
 }

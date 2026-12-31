@@ -4,12 +4,16 @@ namespace App\Http\Controllers\Admin;
 
 use App\Actions\ChangeStatus;
 use App\Actions\CreateBooking;
+use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\Package;
+use App\Models\Payment;
 use App\Models\RoomType;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -21,8 +25,12 @@ class BookingController extends Controller
         $query = fn () => Booking::whereIn('type', $types);
         $today = today()->toDateString();
 
+        $money = $request->user()->role->seesAccounts() ? [
+            'Collected today (LKR)' => number_format((int) Payment::whereNull('voided_at')->whereDate('paid_on', $today)->sum(DB::raw("case when kind = 'refund' then -amount else amount end"))),
+        ] : [];
+
         return Inertia::render('Admin/Dashboard', [
-            'stats' => [
+            'stats' => $money + [
                 'New requests' => $query()->where('status', 'pending')->count(),
                 'Room arrivals today' => $query()->where('type', 'room')->whereDate('date', $today)->whereIn('status', ['pending', 'confirmed'])->count(),
                 'Departures today' => $query()->where('type', 'room')->whereDate('end_date', $today)->where('status', 'checked_in')->count(),
@@ -56,7 +64,7 @@ class BookingController extends Controller
         return Inertia::render('Admin/NewBooking', [
             'types' => array_values(array_filter($request->user()->role->bookingTypes(), $request->user()->role->canChange(...))),
             'roomTypes' => RoomType::orderBy('id')->get(['id', 'name']),
-            'packages' => Package::orderBy('id')->get(['id', 'name', 'kind']),
+            'packages' => Package::orderBy('id')->get(['id', 'name', 'kind', 'room_type_id', 'price', 'unit']),
             'times' => config('booking.table_times'),
         ]);
     }
@@ -85,6 +93,7 @@ class BookingController extends Controller
                 fn ($s) => $s !== 'checked_in' || in_array($booking->type, ['room', 'dayout'], true),
             )) : [],
             'canEdit' => $role->canChange($booking->type),
+            'billing' => self::billing($booking, $role),
         ]);
     }
 
@@ -99,12 +108,48 @@ class BookingController extends Controller
     public function update(Request $request, Booking $booking): RedirectResponse
     {
         abort_unless($request->user()->role->canChange($booking->type), 403);
-        $booking->update($request->validate([
+        $data = $request->validate([
             'total' => ['nullable', 'integer', 'min:0', 'max:1000000000'],
             'staff_notes' => ['nullable', 'string', 'max:2000'],
-        ]));
+        ]);
+
+        DB::transaction(function () use ($request, $booking, $data) {
+            $current = Booking::lockForUpdate()->findOrFail($booking->id);
+            $total = array_key_exists('total', $data) ? $data['total'] : $current->total;
+
+            // Once money has been taken, lowering what is owed is the owner's decision.
+            if ((string) $total !== (string) $current->total && $current->payments()->exists() && ! $request->user()->role->managesPrices()) {
+                throw ValidationException::withMessages(['total' => 'Money has been taken for this booking. Only the owner can change the price now.']);
+            }
+
+            $current->update($data);
+        });
 
         return back()->with('success', 'Saved.');
+    }
+
+    private static function billing(Booking $booking, Role $role): array
+    {
+        $bill = $booking->bill();
+        $paid = $booking->paid();
+        $voided = fn ($row) => $row->voided_at ? $row->void_reason : null;
+
+        return [
+            'price' => in_array($booking->status, Booking::CALLED_OFF, true) ? 0 : $booking->total,
+            'bill' => $bill,
+            'paid' => $paid,
+            'balance' => $bill === null ? null : $bill - $paid,
+            'charges' => $booking->charges->map(fn ($c) => [...$c->only('id', 'description', 'qty', 'unit_price', 'amount', 'category'), 'voided' => $voided($c)]),
+            'payments' => $booking->payments->map(fn ($p) => [
+                ...$p->only('id', 'kind', 'method', 'amount', 'reference', 'note'),
+                'number' => $p->number(),
+                'paid_on' => $p->paid_on->toDateString(),
+                'voided' => $voided($p),
+            ]),
+            'methods' => config('billing.methods'),
+            'categories' => config('billing.charge_categories'),
+            'can' => ['bill' => $role->canBill($booking->type), 'owner' => $role->managesPrices()],
+        ];
     }
 
     private static function row(Booking $b): array
@@ -138,6 +183,7 @@ class BookingController extends Controller
                     }
                 }],
                 'room_type_id' => ['required', 'integer', 'exists:room_types,id'],
+                'package_id' => ['nullable', 'integer', 'exists:packages,id'],
                 'rooms' => ['required', 'integer', 'between:1,5'],
                 'children' => ['nullable', 'integer', 'between:0,20'],
             ],

@@ -1,7 +1,10 @@
 <?php
 
+use App\Http\Controllers\Admin\AccountsController;
 use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\BillingController;
 use App\Http\Controllers\Admin\BookingController as AdminBookings;
+use App\Http\Controllers\Admin\DocumentController;
 use App\Http\Controllers\Admin\GalleryController;
 use App\Http\Controllers\Admin\PackageController;
 use App\Http\Controllers\Admin\RoomController;
@@ -13,6 +16,7 @@ Route::controller(SiteController::class)->group(function () {
     Route::get('/', 'home')->name('home');
     Route::get('/rooms', 'rooms');
     Route::get('/rooms/{slug}', 'room');
+    Route::get('/packages/{id}', 'package')->whereNumber('id');
     Route::get('/restaurant', 'restaurant');
     Route::get('/day-out', 'dayOut');
     Route::get('/wedding-hall', 'wedding');
@@ -40,6 +44,30 @@ Route::prefix('admin')->group(function () {
         Route::get('/bookings/{booking}', [AdminBookings::class, 'show']);
         Route::post('/bookings/{booking}/status', [AdminBookings::class, 'status']);
         Route::put('/bookings/{booking}', [AdminBookings::class, 'update']);
+
+        // Money on one booking. Who may do what is checked in the controller.
+        Route::controller(BillingController::class)->group(function () {
+            Route::post('/bookings/{booking}/charges', 'charge');
+            Route::post('/charges/{charge}/void', 'voidCharge');
+            Route::post('/bookings/{booking}/payments', 'pay');
+            Route::post('/payments/{payment}/void', 'voidPayment');
+        });
+
+        Route::controller(DocumentController::class)->group(function () {
+            Route::get('/payments/{payment}/receipt.pdf', 'receiptPdf');
+            Route::get('/payments/{payment}/receipt', 'receiptPrint');
+            Route::get('/bookings/{booking}/invoice.pdf', 'invoicePdf');
+            Route::get('/bookings/{booking}/invoice', 'invoicePrint');
+        });
+
+        Route::middleware('can:manage-accounts')->controller(AccountsController::class)->group(function () {
+            Route::get('/billing', 'billing');
+            Route::get('/expenses', 'expenses');
+            Route::post('/expenses', 'storeExpense');
+            Route::post('/expenses/{expense}/void', 'voidExpense');
+            Route::get('/reports', 'reports');
+            Route::get('/reports/{export}.csv', 'export')->whereIn('export', ['payments', 'expenses']);
+        });
 
         // Website content: owner only.
         Route::middleware('can:manage-content')->group(function () {

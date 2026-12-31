@@ -21,6 +21,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Gate::define('manage-accounts', fn (User $user) => $user->role->seesAccounts());
         Gate::define('manage-content', fn (User $user) => $user->role->managesPrices());
     }
 }

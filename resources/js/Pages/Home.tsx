@@ -90,7 +90,7 @@ export default function Home({ dayouts, specials }: { dayouts: Dayout[]; special
             <Section eyebrow="Day-out packages" title="One day. A full escape.">
                 <div className="grid gap-6 md:grid-cols-3">
                     {dayouts.map((d) => (
-                        <PhotoCard key={d.name} image={d.photo} title={d.name}>
+                        <PhotoCard key={d.name} image={d.photo} title={d.name} href={`/packages/${d.id}`}>
                             <p className="text-muted-dark">{d.text}</p>
                             <p className="font-extrabold">{price(d.price, d.unit)}</p>
                             <CallAction label="Call to book" />

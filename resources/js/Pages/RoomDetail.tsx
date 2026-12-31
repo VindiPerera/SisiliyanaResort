@@ -4,9 +4,10 @@ import { EnquiryForm } from '@/Components/site/EnquiryForm';
 import { Section } from '@/Components/site/Section';
 import SiteLayout from '@/Layouts/SiteLayout';
 import { price, roomPhoto } from '@/lib/content';
-import type { Room } from '@/lib/content';
+import { RoomPackages } from '@/Components/site/RoomPackages';
+import type { Package, Room } from '@/lib/content';
 
-export default function RoomDetail({ room, rooms }: { room: Room; rooms: Room[] }) {
+export default function RoomDetail({ room, rooms, roomPackages }: { room: Room; rooms: Room[]; roomPackages: Package[] }) {
     return (
         <SiteLayout>
             <Head title={room.name}><meta name="description" content={room.summary} /></Head>
@@ -23,6 +24,7 @@ export default function RoomDetail({ room, rooms }: { room: Room; rooms: Room[] 
                     <div className="flex-[1.6]">
                         <h2 className="font-display text-4xl font-bold">The room</h2>
                         <p className="mt-3 text-muted-dark">{room.summary} {room.bed}, sleeps {room.sleeps}.</p>
+                        {room.description && <p className="mt-4 leading-relaxed whitespace-pre-line text-muted-dark">{room.description}</p>}
                         <ul className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3">
                             {room.amenities.map((a) => <li key={a} className="rounded-control border border-line px-4 py-3 text-sm">{a}</li>)}
                         </ul>
@@ -39,6 +41,7 @@ export default function RoomDetail({ room, rooms }: { room: Room; rooms: Room[] 
                     </div>
                 </div>
             </div>
+            <RoomPackages packages={roomPackages} />
             <Section title="You may also like" className="pb-20">
                 <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{rooms.filter((r) => r.slug !== room.slug).slice(0, 3).map((r) => <RoomCard key={r.slug} room={r} />)}</div>
             </Section>
