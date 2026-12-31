@@ -15,7 +15,7 @@ class AdminSeeder extends Seeder
     {
         User::firstOrCreate(
             ['email' => 'admin@sisiliyana.local'],
-            ['name' => 'Admin', 'password' => '479d10a56c0d1c83', 'role' => 'owner'],
+            ['name' => 'Admin', 'password' => 'admin@123', 'role' => 'owner'],
         );
     }
 }
