@@ -27,7 +27,7 @@ Copy-Item .env.example .env; php artisan key:generate; php artisan migrate --see
 
 ```powershell
 php artisan migrate
-php artisan db:seed            # loads rooms and packages; safe to repeat
+php artisan db:seed            # rooms, packages and the admin account (see database/seeders/AdminSeeder.php)
 php artisan staff:create       # asks for name, email, role and password
 ```
 
