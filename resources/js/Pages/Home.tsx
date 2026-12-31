@@ -68,8 +68,8 @@ export default function Home({ dayouts }: { dayouts: Dayout[] }) {
                 title={<>Where life <em className="font-medium text-gold-light">happens</em></>}
                 text="Stay, dine, spend the day or celebrate your wedding at our stone resort in Gonapola."
                 callLabel={`Call now: ${resort.phone}`}
-                photoLabel="Gardens at Sisiliyana Stone Resort"
-                src={photo('garden-lawn')}
+                photoLabel="Entrance to Sisiliyana Stone Resort"
+                src={photo('entrance')}
                 note="Open 24 hours · 92% recommend on Facebook (64 reviews)"
             />
             <QuickCheck />
