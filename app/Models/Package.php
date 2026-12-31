@@ -12,6 +12,6 @@ class Package extends Model
 
     protected function casts(): array
     {
-        return ['includes' => 'array'];
+        return ['includes' => 'array', 'event_date' => 'date:Y-m-d', 'is_published' => 'boolean'];
     }
 }

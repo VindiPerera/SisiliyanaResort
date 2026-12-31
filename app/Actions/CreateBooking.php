@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
- * The only way a booking is made, for the website and the portal alike.
+ * The only way a booking is made. Staff enter bookings in the portal; the website only shows content.
  * In each transaction the locking read comes first, so later reads see what other bookings committed.
  */
 class CreateBooking
@@ -51,7 +51,7 @@ class CreateBooking
         return DB::transaction(function () use ($data) {
             DB::table('dayout_days')->where('date', $data['date'])->lockForUpdate()->first();
 
-            $package = Package::where('kind', 'dayout')->findOrFail($data['package_id']);
+            $package = Package::whereIn('kind', ['dayout', 'special'])->findOrFail($data['package_id']);
             $people = $data['guests'] + ($data['children'] ?? 0);
             $taken = fn () => Booking::where('type', 'dayout')->whereDate('date', $data['date'])->whereIn('status', Booking::ACTIVE)->lockForUpdate();
             $left = min(
@@ -116,7 +116,7 @@ class CreateBooking
             'type' => $type,
             'reference' => 'SSR-'.Str::upper(Str::random(6)),
             'status' => 'pending',
-            'source' => 'website',
+            'source' => 'staff',
             'total' => $total,
         ]);
     }

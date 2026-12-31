@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 import { CallAction, PhotoCard } from '@/Components/site/Cards';
 import { ClosingBand } from '@/Components/site/ClosingBand';
 import { PageHero } from '@/Components/site/PageHero';
@@ -16,14 +16,14 @@ export default function DayOut({ dayouts, activities }: { dayouts: Dayout[]; act
                 <div className="grid gap-6 md:grid-cols-3">
                     {dayouts.map((d) => (
                         <PhotoCard key={d.name} image={d.photo} title={d.name}>
-                            <p className="text-muted-dark">{d.hours} · {d.text}</p>
+                            <p className="text-muted-dark">{[d.hours, d.text].filter(Boolean).join(' · ')}</p>
                             <p className="font-extrabold">{price(d.price, d.unit)}</p>
                             <CallAction label="Call to book" />
-                            <Link href={`/book/day-out?package=${d.id}`} className="text-center text-sm font-extrabold text-gold-light">Book online →</Link>
                         </PhotoCard>
                     ))}
                 </div>
             </Section>
+            {dayouts.some((d) => d.includes) && (
             <Section title="Compare packages">
                 <div className="overflow-x-auto">
                     <table className="w-full min-w-xl text-left text-sm">
@@ -32,16 +32,17 @@ export default function DayOut({ dayouts, activities }: { dayouts: Dayout[]; act
                             {dayouts.map((d) => <th key={d.name} scope="col" className="p-3">{d.name}</th>)}
                         </tr></thead>
                         <tbody>
-                            {Object.keys(dayouts[0].includes).map((item) => (
+                            {[...new Set(dayouts.flatMap((d) => Object.keys(d.includes ?? {})))].map((item) => (
                                 <tr key={item} className="border-b border-line">
                                     <th scope="row" className="p-3 font-semibold">{item}</th>
-                                    {dayouts.map((d) => <td key={d.name} className="p-3">{d.includes[item]}</td>)}
+                                    {dayouts.map((d) => <td key={d.name} className="p-3">{d.includes?.[item] ?? '—'}</td>)}
                                 </tr>
                             ))}
                         </tbody>
                     </table>
                 </div>
             </Section>
+            )}
             <Section title="Things to do" intro="Ask which activities are included and which are extra.">
                 <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
                     {activities.map((a) => (

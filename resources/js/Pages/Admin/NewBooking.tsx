@@ -33,7 +33,7 @@ export default function NewBooking({ types, roomTypes, packages, times }: Props)
                     {(type === 'dayout' || type === 'wedding') && (
                         <Select label="Package" required={type === 'dayout'} {...field('package_id')}>
                             <option value="">Choose</option>
-                            {packages.filter((p) => p.kind === type).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                            {packages.filter((p) => p.kind === type || (type === 'dayout' && p.kind === 'special')).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
                         </Select>
                     )}
                     <Input label={type === 'room' ? 'Check in' : 'Date'} type="date" required min={today()} {...field('date')} />

@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Actions\ChangeStatus;
 use App\Actions\CreateBooking;
-use App\Http\Controllers\BookingController as SiteBookingController;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\Package;
@@ -68,7 +67,7 @@ class BookingController extends Controller
         $type = $request->validate(['type' => ['required', 'in:room,dayout,wedding,table']])['type'];
         abort_unless($request->user()->role->canChange($type), 403);
 
-        $booking = $create->{$type}($request->validate(SiteBookingController::rules($type)) + ['source' => 'staff']);
+        $booking = $create->{$type}($request->validate(self::rules($type)) + ['source' => 'staff']);
 
         return redirect("/admin/bookings/{$booking->id}")->with('success', 'Booking saved as pending.');
     }
@@ -116,5 +115,38 @@ class BookingController extends Controller
             'end_date' => $b->end_date?->toDateString(),
             'item' => $b->roomType?->name ?? $b->package?->name,
         ];
+    }
+
+    private static function rules(string $type): array
+    {
+        $date = fn () => ['required', 'date_format:Y-m-d', 'after_or_equal:today', 'before_or_equal:'.now()->addYears(2)->toDateString()];
+
+        $common = [
+            'date' => $date(),
+            'name' => ['required', 'string', 'max:100'],
+            'phone' => ['required', 'string', 'max:20', 'regex:/^\+?[0-9 ()-]{9,}$/'],
+            'email' => ['nullable', 'email', 'max:150'],
+            'guests' => ['required', 'integer', 'between:1,500'],
+            'notes' => ['nullable', 'string', 'max:1000'],
+        ];
+
+        return $common + match ($type) {
+            'room' => [
+                'end_date' => [...$date(), 'after:date', function ($attribute, $value, $fail) {
+                    if (strtotime($value) - strtotime((string) request('date')) > 30 * 86400) {
+                        $fail('A single booking can be 30 nights at most.');
+                    }
+                }],
+                'room_type_id' => ['required', 'integer', 'exists:room_types,id'],
+                'rooms' => ['required', 'integer', 'between:1,5'],
+                'children' => ['nullable', 'integer', 'between:0,20'],
+            ],
+            'dayout' => [
+                'package_id' => ['required', 'integer', 'exists:packages,id'],
+                'children' => ['nullable', 'integer', 'between:0,100'],
+            ],
+            'wedding' => ['package_id' => ['nullable', 'integer', 'exists:packages,id']],
+            'table' => ['time' => ['required', 'in:'.implode(',', config('booking.table_times'))]],
+        };
     }
 }

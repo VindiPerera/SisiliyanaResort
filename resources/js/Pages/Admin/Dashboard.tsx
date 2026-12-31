@@ -10,7 +10,7 @@ export default function Dashboard({ stats, pending }: { stats: Record<string, nu
             <div className="grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-3.5">
                 {Object.entries(stats).map(([label, value]) => <StatCard key={label} label={label} value={value} />)}
             </div>
-            <Panel title="Requests waiting for confirmation"><BookingTable rows={pending} /></Panel>
+            <Panel title="Bookings waiting for confirmation"><BookingTable rows={pending} /></Panel>
         </PortalLayout>
     );
 }

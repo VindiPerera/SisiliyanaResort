@@ -1,22 +1,24 @@
 import { Head, Link } from '@inertiajs/react';
 import { RoomCard } from '@/Components/site/Cards';
-import { ButtonLink } from '@/Components/ui/Button';
+import { EnquiryForm } from '@/Components/site/EnquiryForm';
 import { Section } from '@/Components/site/Section';
 import SiteLayout from '@/Layouts/SiteLayout';
 import { price, roomPhoto } from '@/lib/content';
 import type { Room } from '@/lib/content';
-import { useResort } from '@/lib/useResort';
 
 export default function RoomDetail({ room, rooms }: { room: Room; rooms: Room[] }) {
-    const resort = useResort();
-
     return (
         <SiteLayout>
             <Head title={room.name}><meta name="description" content={room.summary} /></Head>
             <div className="mx-auto max-w-7xl px-6 pt-10">
                 <Link href="/rooms" className="font-semibold text-gold-light">← All rooms</Link>
                 <h1 className="my-5 font-display text-5xl font-bold md:text-6xl">{room.name}</h1>
-                <img src={roomPhoto} alt={`Room block at Sisiliyana, where guests in the ${room.name} stay`} className="max-h-[30rem] w-full rounded-3xl object-cover" style={{ viewTransitionName: `room-${room.slug}` }} />
+                <img src={roomPhoto(room)} alt={room.name} className="max-h-[30rem] w-full rounded-3xl object-cover" style={{ viewTransitionName: `room-${room.slug}` }} />
+                {(room.photos?.length ?? 0) > 1 && (
+                    <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-4">
+                        {room.photos!.slice(1).map((src) => <img key={src} src={src} alt={room.name} loading="lazy" className="aspect-4/3 w-full rounded-2xl object-cover" />)}
+                    </div>
+                )}
                 <div className="mt-10 flex flex-col gap-10 lg:flex-row">
                     <div className="flex-[1.6]">
                         <h2 className="font-display text-4xl font-bold">The room</h2>
@@ -28,10 +30,12 @@ export default function RoomDetail({ room, rooms }: { room: Room; rooms: Room[] 
                     </div>
                     <div className="flex-1">
                         <p className="mb-3 font-display text-3xl font-bold text-gold-light">{price(room.price, '/ night')}</p>
-                        <div className="flex flex-col gap-3">
-                            <ButtonLink href={resort.tel}>Call {resort.phone}</ButtonLink>
-                            <ButtonLink href={`/book?type=${room.slug}`} variant="outline">Check dates and book online</ButtonLink>
-                        </div>
+                        <EnquiryForm subject={`Room enquiry: ${room.name}`} fields={[
+                            { name: 'name', label: 'Your name', required: true },
+                            { name: 'in', label: 'Check in', type: 'date', required: true },
+                            { name: 'out', label: 'Check out', type: 'date', required: true },
+                            { name: 'guests', label: 'Guests', type: 'number', required: true },
+                        ]} />
                     </div>
                 </div>
             </div>

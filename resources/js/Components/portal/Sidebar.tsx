@@ -10,7 +10,9 @@ const modules = [
     ['/admin/bookings?type=dayout', 'Day-outs'],
     ['/admin/bookings?type=wedding', 'Weddings'],
     ['/admin/bookings?type=table', 'Tables'],
-    ['/admin/catalog', 'Prices and rooms'],
+    ['/admin/rooms', 'Manage rooms'],
+    ['/admin/packages', 'Manage packages'],
+    ['/admin/gallery', 'Manage gallery'],
 ] as const;
 
 /** `current` overrides URL matching, for previews. */
@@ -26,9 +28,9 @@ export function Sidebar({ current }: { current?: string }) {
                 <b className="font-display text-2xl text-gold-light">Sisiliyana</b>
             </div>
             <nav aria-label="Portal" className="flex flex-wrap gap-1 md:flex-col">
-                {modules.filter(([href]) => href !== '/admin/catalog' || props.staff?.prices !== false).map(([href, label]) => {
+                {modules.filter(([href]) => !['/admin/rooms', '/admin/packages', '/admin/gallery'].includes(href) || props.staff?.prices !== false).map(([href, label]) => {
                     const [base, query] = href.split('?');
-                    const active = base === '/admin' ? path === base : path.startsWith(base) && query?.split('=')[1] === type;
+                    const active = base === '/admin' ? path === base : path.startsWith(base) && (base !== '/admin/bookings' || query?.split('=')[1] === type);
 
                     return (
                         <Link key={href} href={href} aria-current={active ? 'page' : undefined} className={cn('rounded-control px-3.5 py-3 text-sm font-semibold', active ? 'bg-gold text-ink' : 'text-[#e8dfc8] hover:bg-surface')}>

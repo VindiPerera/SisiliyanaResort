@@ -12,6 +12,6 @@ class RoomType extends Model
 
     protected function casts(): array
     {
-        return ['tags' => 'array', 'amenities' => 'array'];
+        return ['tags' => 'array', 'amenities' => 'array', 'photos' => 'array', 'is_published' => 'boolean'];
     }
 }

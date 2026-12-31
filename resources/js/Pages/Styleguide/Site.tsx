@@ -24,7 +24,6 @@ export default function Styleguide() {
             <div className="mx-auto flex max-w-7xl flex-col gap-10 px-6 py-12">
                 <h1 className="font-display text-6xl font-bold">Design system and states</h1>
                 <p className="flex gap-5 text-gold-light">
-                    <Link href="/styleguide/booking">Booking layout</Link>
                     <Link href="/styleguide/portal">Portal layout</Link>
                 </p>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">

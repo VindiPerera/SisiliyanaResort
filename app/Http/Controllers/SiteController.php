@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\GalleryPhoto;
 use App\Models\Package;
 use App\Models\RoomType;
 use Inertia\Inertia;
@@ -17,9 +18,12 @@ class SiteController extends Controller
         foreach ($keys as $key) {
             // Rooms and packages are edited in the portal, so they come from the database.
             $props[$key] = match ($key) {
-                'rooms' => RoomType::orderBy('id')->get(),
-                'dayouts' => Package::where('kind', 'dayout')->orderBy('id')->get(),
-                'weddings' => Package::where('kind', 'wedding')->orderBy('id')->get(),
+                'rooms' => RoomType::where('is_published', true)->orderBy('id')->get(),
+                'dayouts' => self::packages('dayout'),
+                'weddings' => self::packages('wedding'),
+                // Specials disappear once their date has passed.
+                'specials' => self::packages('special')->filter(fn ($p) => ! $p->event_date || $p->event_date->gte(today()))->values(),
+                'gallery' => GalleryPhoto::orderBy('id')->get(),
                 default => config("content.$key"),
             };
         }
@@ -29,7 +33,7 @@ class SiteController extends Controller
 
     public function home(): Response
     {
-        return $this->page('Home', ['dayouts']);
+        return $this->page('Home', ['dayouts', 'specials']);
     }
 
     public function rooms(): Response
@@ -39,7 +43,7 @@ class SiteController extends Controller
 
     public function room(string $slug): Response
     {
-        $room = RoomType::where('slug', $slug)->firstOrFail();
+        $room = RoomType::where('is_published', true)->where('slug', $slug)->firstOrFail();
 
         return $this->page('RoomDetail', ['rooms'], ['room' => $room]);
     }
@@ -61,7 +65,7 @@ class SiteController extends Controller
 
     public function offers(): Response
     {
-        return $this->page('Offers', ['offers']);
+        return $this->page('Offers', ['specials']);
     }
 
     public function gallery(): Response
@@ -82,5 +86,10 @@ class SiteController extends Controller
     public function faq(): Response
     {
         return $this->page('Faq', ['faqs']);
+    }
+
+    private static function packages(string $kind)
+    {
+        return Package::where('kind', $kind)->where('is_published', true)->orderBy('id')->get();
     }
 }

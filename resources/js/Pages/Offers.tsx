@@ -1,26 +1,17 @@
 import { Head } from '@inertiajs/react';
-import { CallAction, PhotoCard } from '@/Components/site/Cards';
+import { ClosingBand } from '@/Components/site/ClosingBand';
 import { PageHero } from '@/Components/site/PageHero';
-import { Section } from '@/Components/site/Section';
+import { Specials } from '@/Components/site/Specials';
 import SiteLayout from '@/Layouts/SiteLayout';
-import type { Offer } from '@/lib/content';
+import type { Package } from '@/lib/content';
 
-export default function Offers({ offers }: { offers: Offer[] }) {
+export default function Offers({ specials }: { specials: Package[] }) {
     return (
         <SiteLayout>
-            <Head title="Offers" />
-            <PageHero eyebrow="Offers" title="More reasons to come now" text="Ask about offers across rooms, dining, day-outs and weddings." callLabel="Call to ask about offers" image="garden-walk" />
-            <Section className="pb-20">
-                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                    {offers.map((o) => (
-                        <PhotoCard key={o.code} image={o.photo} title={o.title}>
-                            <p className="text-muted-dark">{o.text}</p>
-                            <CallAction label={`Call with code ${o.code}`} />
-                        </PhotoCard>
-                    ))}
-                </div>
-                <p className="mt-6 text-sm text-muted-dark">Offers depend on availability and season. We confirm the price when you call.</p>
-            </Section>
+            <Head title="Special packages and offers" />
+            <PageHero eyebrow="Offers" title="More reasons to come now" text="Special days and seasonal packages at Sisiliyana." callLabel="Call to ask about offers" image="garden-walk" />
+            <Specials specials={specials} />
+            <ClosingBand title={specials.length ? 'Want to join us?' : 'No special packages just now'} text="Call us and ask what is coming up." />
         </SiteLayout>
     );
 }

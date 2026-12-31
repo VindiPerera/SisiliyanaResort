@@ -12,6 +12,7 @@ beforeEach(function () {
     $this->withoutVite();
     $this->seed();
     $this->travelTo('2027-01-01 10:00');
+    $this->actingAs(User::factory()->create(['role' => 'owner']));
 });
 
 function roomData(array $change = []): array
@@ -41,32 +42,31 @@ function staff(string $role = 'owner'): User
     return User::factory()->create(['role' => $role]);
 }
 
-test('a room booking holds every night and shows a reference once', function () {
-    $this->post('/book/room', roomData())->assertRedirect('/book/done');
+test('a room booking holds every night', function () {
+    $this->post('/admin/bookings', ['type' => 'room'] + roomData())->assertSessionHasNoErrors();
 
     $booking = Booking::sole();
-    expect($booking->status)->toBe('pending')->and($booking->total)->toBeNull();
+    expect($booking->only('status', 'source', 'total'))->toBe(['status' => 'pending', 'source' => 'staff', 'total' => null]);
     expect(DB::table('room_nights')->pluck('date')->all())->toBe(['2027-02-10', '2027-02-11']);
-    $this->get('/book/done')->assertInertia(fn (Page $p) => $p->where('booking.reference', $booking->reference));
 });
 
 test('the last room cannot be booked twice, and checkout day is free', function () {
-    $this->post('/book/room', roomData())->assertSessionHasNoErrors();
-    $this->post('/book/room', roomData(['date' => '2027-02-11', 'end_date' => '2027-02-13']))->assertSessionHasErrors('rooms');
-    $this->post('/book/room', roomData(['date' => '2027-02-12', 'end_date' => '2027-02-13']))->assertSessionHasNoErrors();
+    $this->post('/admin/bookings', ['type' => 'room'] + roomData())->assertSessionHasNoErrors();
+    $this->post('/admin/bookings', ['type' => 'room'] + roomData(['date' => '2027-02-11', 'end_date' => '2027-02-13']))->assertSessionHasErrors('rooms');
+    $this->post('/admin/bookings', ['type' => 'room'] + roomData(['date' => '2027-02-12', 'end_date' => '2027-02-13']))->assertSessionHasNoErrors();
 
     expect(Booking::count())->toBe(2);
 });
 
 test('a set price gives a total for the nights and rooms', function () {
     RoomType::where('slug', 'king-suite')->update(['price' => 1000, 'quantity' => 2]);
-    $this->post('/book/room', roomData(['rooms' => 2, 'guests' => 4]));
+    $this->post('/admin/bookings', ['type' => 'room'] + roomData(['rooms' => 2, 'guests' => 4]));
 
     expect(Booking::sole()->total)->toBe(4000);
 });
 
 test('too many guests, past dates and very long stays are refused', function (array $change, string $field) {
-    $this->post('/book/room', roomData($change))->assertSessionHasErrors($field);
+    $this->post('/admin/bookings', ['type' => 'room'] + roomData($change))->assertSessionHasErrors($field);
     expect(Booking::count())->toBe(0);
 })->with([
     [['guests' => 3], 'guests'],
@@ -75,27 +75,27 @@ test('too many guests, past dates and very long stays are refused', function (ar
 ]);
 
 test('cancelling frees the room', function () {
-    $this->post('/book/room', roomData());
+    $this->post('/admin/bookings', ['type' => 'room'] + roomData());
     app(ChangeStatus::class)(Booking::sole(), 'cancelled');
-    $this->post('/book/room', roomData())->assertSessionHasNoErrors();
+    $this->post('/admin/bookings', ['type' => 'room'] + roomData())->assertSessionHasNoErrors();
 });
 
 test('day-out places stop at the daily limit', function () {
-    $this->post('/book/day-out', dayoutData())->assertSessionHasNoErrors();
-    $this->post('/book/day-out', dayoutData(['guests' => 11]))->assertSessionHasErrors('guests'); // family cap 40
+    $this->post('/admin/bookings', ['type' => 'dayout'] + dayoutData())->assertSessionHasNoErrors();
+    $this->post('/admin/bookings', ['type' => 'dayout'] + dayoutData(['guests' => 11]))->assertSessionHasErrors('guests'); // family cap 40
     $group = Package::where('name', 'Group and office day-out')->value('id');
-    $this->post('/book/day-out', dayoutData(['package_id' => $group, 'guests' => 31]))->assertSessionHasErrors('guests'); // day cap 60
-    $this->post('/book/day-out', dayoutData(['package_id' => $group]))->assertSessionHasNoErrors();
+    $this->post('/admin/bookings', ['type' => 'dayout'] + dayoutData(['package_id' => $group, 'guests' => 31]))->assertSessionHasErrors('guests'); // day cap 60
+    $this->post('/admin/bookings', ['type' => 'dayout'] + dayoutData(['package_id' => $group]))->assertSessionHasNoErrors();
 });
 
 test('only one wedding can be confirmed on a date', function () {
-    $this->post('/book/wedding', weddingData());
-    $this->post('/book/wedding', weddingData());
+    $this->post('/admin/bookings', ['type' => 'wedding'] + weddingData());
+    $this->post('/admin/bookings', ['type' => 'wedding'] + weddingData());
     [$first, $second] = Booking::orderBy('id')->get()->all();
 
     app(ChangeStatus::class)($first, 'confirmed');
     expect(fn () => app(ChangeStatus::class)($second, 'confirmed'))->toThrow(Illuminate\Validation\ValidationException::class);
-    $this->post('/book/wedding', weddingData())->assertSessionHasErrors('date');
+    $this->post('/admin/bookings', ['type' => 'wedding'] + weddingData())->assertSessionHasErrors('date');
 
     app(ChangeStatus::class)($first, 'cancelled');
     app(ChangeStatus::class)($second, 'confirmed');
@@ -103,15 +103,21 @@ test('only one wedding can be confirmed on a date', function () {
 });
 
 test('a table request is saved', function () {
-    $this->post('/book/table', ['date' => '2027-02-10', 'time' => '7:00 pm', 'guests' => 4, 'name' => 'T', 'phone' => '0771234567'])->assertSessionHasNoErrors();
+    $this->post('/admin/bookings', ['type' => 'table'] + ['date' => '2027-02-10', 'time' => '7:00 pm', 'guests' => 4, 'name' => 'T', 'phone' => '0771234567'])->assertSessionHasNoErrors();
     expect(Booking::sole()->type)->toBe('table');
 });
 
-test('booking pages render', function (string $url) {
-    $this->get($url)->assertOk();
-})->with(['/book', '/book?check_in=2027-02-10&check_out=2027-02-12&guests=2&rooms=1', '/book/day-out', '/book/wedding', '/book/table']);
+test('customers cannot book on the website', function () {
+    auth()->logout();
+
+    $this->get('/book')->assertNotFound();
+    $this->post('/book/room', roomData())->assertNotFound();
+    $this->post('/admin/bookings', ['type' => 'room'] + roomData())->assertRedirect('/admin/login');
+    expect(Booking::count())->toBe(0);
+});
 
 test('the portal needs a staff sign in', function () {
+    auth()->logout();
     $this->get('/admin')->assertRedirect('/admin/login');
     $this->get('/admin/bookings')->assertRedirect('/admin/login');
 
@@ -121,9 +127,9 @@ test('the portal needs a staff sign in', function () {
 });
 
 test('the owner sees every kind of booking and can work with one', function () {
-    $this->post('/book/room', roomData());
-    $this->post('/book/day-out', dayoutData());
-    $this->post('/book/wedding', weddingData());
+    $this->post('/admin/bookings', ['type' => 'room'] + roomData());
+    $this->post('/admin/bookings', ['type' => 'dayout'] + dayoutData());
+    $this->post('/admin/bookings', ['type' => 'wedding'] + weddingData());
     $booking = Booking::where('type', 'room')->sole();
     $this->actingAs(staff());
 
@@ -137,25 +143,15 @@ test('the owner sees every kind of booking and can work with one', function () {
     expect($booking->refresh()->only('status', 'total'))->toBe(['status' => 'confirmed', 'total' => 25000]);
 });
 
-test('staff enter phone bookings and set prices', function () {
-    $this->actingAs(staff());
-    $this->post('/admin/bookings', ['type' => 'room'] + roomData())->assertSessionHasNoErrors();
-    expect(Booking::sole()->source)->toBe('staff');
-
-    $room = RoomType::first();
-    $this->put("/admin/catalog/rooms/{$room->id}", ['price' => 9000, 'quantity' => 3])->assertSessionHasNoErrors();
-    expect($room->refresh()->only('price', 'quantity'))->toBe(['price' => 9000, 'quantity' => 3]);
-    $this->get('/admin/catalog')->assertOk();
-});
-
 test('roles limit what staff can see and change', function () {
-    $this->post('/book/wedding', weddingData());
+    $this->post('/admin/bookings', ['type' => 'wedding'] + weddingData());
     $wedding = Booking::sole();
 
     $this->actingAs(staff('front_office'));
     $this->get('/admin/bookings')->assertInertia(fn (Page $p) => $p->where('bookings.total', 0));
     $this->get("/admin/bookings/{$wedding->id}")->assertForbidden();
-    $this->get('/admin/catalog')->assertForbidden();
+    $this->get('/admin/rooms')->assertForbidden();
+    $this->post('/admin/packages', [])->assertForbidden();
 
     $this->actingAs(staff('accounts'));
     $this->get("/admin/bookings/{$wedding->id}")->assertOk();

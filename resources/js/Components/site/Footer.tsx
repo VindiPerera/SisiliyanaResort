@@ -10,7 +10,6 @@ export function Footer() {
             <nav aria-label="Footer" className="flex flex-wrap justify-center gap-x-4 text-gold-light">
                 <Link href="/about">About</Link>
                 <Link href="/faq">FAQ and policies</Link>
-                <Link href="/account/manage">Manage booking</Link>
                 <Link href="/admin/login">Staff login</Link>
             </nav>
             <p>{resort.tagline}</p>

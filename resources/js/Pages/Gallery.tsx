@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from 'react';
 import { ClosingBand } from '@/Components/site/ClosingBand';
 import { Pills } from '@/Components/ui/Pills';
 import SiteLayout from '@/Layouts/SiteLayout';
-import { photo } from '@/lib/content';
 import type { Shot } from '@/lib/content';
 
 export default function Gallery({ gallery }: { gallery: Shot[] }) {
@@ -26,8 +25,8 @@ export default function Gallery({ gallery }: { gallery: Shot[] }) {
                 <Pills label="Photo category" options={['All', ...new Set(gallery.map((s) => s.category))]} value={category} onChange={setCategory} />
                 <div className="mt-6 gap-4 sm:columns-2 lg:columns-3">
                     {shots.map((s, i) => (
-                        <button key={s.photo} type="button" onClick={() => setOpen(i)} className="mb-4 block w-full cursor-zoom-in break-inside-avoid">
-                            <img src={photo(s.photo)} alt={s.alt} loading="lazy" className="w-full rounded-2xl" />
+                        <button key={s.id} type="button" onClick={() => setOpen(i)} className="mb-4 block w-full cursor-zoom-in break-inside-avoid">
+                            <img src={s.path} alt={s.alt} loading="lazy" className="w-full rounded-2xl" />
                         </button>
                     ))}
                 </div>
@@ -41,7 +40,7 @@ export default function Gallery({ gallery }: { gallery: Shot[] }) {
             >
                 {open !== null && shots[open] && (
                     <figure className="flex animate-rise flex-col items-center gap-3">
-                        <img src={photo(shots[open].photo)} alt={shots[open].alt} className="max-h-[78vh] rounded-2xl" />
+                        <img src={shots[open].path} alt={shots[open].alt} className="max-h-[78vh] rounded-2xl" />
                         <figcaption>{shots[open].alt}</figcaption>
                         <div className="flex gap-3">
                             {([['Previous', () => move(-1)], ['Close', () => dialog.current?.close()], ['Next', () => move(1)]] as const).map(([label, run]) => (

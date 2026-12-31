@@ -2,12 +2,12 @@
 
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\BookingController as AdminBookings;
-use App\Http\Controllers\Admin\CatalogController;
-use App\Http\Controllers\BookingController;
+use App\Http\Controllers\Admin\GalleryController;
+use App\Http\Controllers\Admin\PackageController;
+use App\Http\Controllers\Admin\RoomController;
 use App\Http\Controllers\ContactClickController;
 use App\Http\Controllers\SiteController;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
 Route::controller(SiteController::class)->group(function () {
     Route::get('/', 'home')->name('home');
@@ -25,16 +25,6 @@ Route::controller(SiteController::class)->group(function () {
 
 Route::post('/contact-click', ContactClickController::class)->middleware('throttle:30,1');
 
-Route::controller(BookingController::class)->group(function () {
-    Route::get('/book', 'rooms');
-    Route::get('/book/done', 'done');
-    Route::get('/book/{kind}', 'form')->whereIn('kind', ['day-out', 'wedding', 'table']);
-    Route::post('/book/{kind}', 'store')->whereIn('kind', ['room', 'day-out', 'wedding', 'table'])->middleware('throttle:6,1');
-});
-
-// Guest accounts come later.
-Route::get('/account/manage', fn () => Inertia::render('ComingSoon', ['title' => 'Manage your booking']));
-
 Route::prefix('admin')->group(function () {
     Route::middleware('guest')->group(function () {
         Route::get('/login', [AuthController::class, 'show'])->name('login');
@@ -50,15 +40,18 @@ Route::prefix('admin')->group(function () {
         Route::get('/bookings/{booking}', [AdminBookings::class, 'show']);
         Route::post('/bookings/{booking}/status', [AdminBookings::class, 'status']);
         Route::put('/bookings/{booking}', [AdminBookings::class, 'update']);
-        Route::get('/catalog', [CatalogController::class, 'index']);
-        Route::put('/catalog/rooms/{room}', [CatalogController::class, 'room']);
-        Route::put('/catalog/packages/{package}', [CatalogController::class, 'package']);
+
+        // Website content: owner only.
+        Route::middleware('can:manage-content')->group(function () {
+            Route::resource('rooms', RoomController::class)->except('show');
+            Route::resource('packages', PackageController::class)->except('show');
+            Route::resource('gallery', GalleryController::class)->only('index', 'store', 'destroy')->parameters(['gallery' => 'photo']);
+        });
     });
 });
 
 // Component previews for checking the design. Never available in production.
 if (app()->environment('local', 'testing')) {
     Route::inertia('/styleguide', 'Styleguide/Site');
-    Route::inertia('/styleguide/booking', 'Styleguide/Booking');
     Route::inertia('/styleguide/portal', 'Styleguide/Portal');
 }

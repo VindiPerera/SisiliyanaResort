@@ -31,10 +31,12 @@ php artisan db:seed            # rooms, packages and the admin account (see data
 php artisan staff:create       # asks for name, email, role and password
 ```
 
-Sign in at `/admin/login`. Owners set prices and room counts under **Prices and rooms**.
-Every room type starts with **1 room** until the real count is entered.
+Sign in at `/admin/login`.
 
-Menu, offers, gallery and FAQ text are still in `config/content.php` (run `php artisan config:clear` after editing).
+- Customers do not book on the website. They call or WhatsApp, and staff enter the booking.
+- Owners add, edit and delete rooms, day-out, wedding and special packages, and gallery photos.
+- Uploaded photos are saved in `public/images/uploads` (not in git): **back this folder up** on the server.
+- Menu and FAQ text are still in `config/content.php` (run `php artisan config:clear` after editing).
 
 ## Checks
 
