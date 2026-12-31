@@ -28,7 +28,9 @@
       "Bash(ps -eo cmd)",
       "Bash(DB_CONNECTION=mysql timeout 500 php artisan test --testsuite=Feature)",
       "Bash(python3 -I /tmp/claude-1000/s/484263878810/scratchpad/sum.py)",
-      "Bash(DB_CONNECTION=mysql timeout 300 php artisan test --testsuite=Concurrency)"
+      "Bash(DB_CONNECTION=mysql timeout 300 php artisan test --testsuite=Concurrency)",
+      "Bash(DB_CONNECTION=sqlite DB_DATABASE=:memory: php artisan test tests/Feature/PoolTest.php)",
+      "Bash(DB_CONNECTION=sqlite DB_DATABASE=:memory: php artisan test tests/Feature/PoolTest.php tests/Feature/BillingTest.php)"
     ],
     "additionalDirectories": [
       "/home/nushan/JaanNetwork/SisiliyanaResort/public/images/uploads"

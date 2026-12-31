@@ -30,6 +30,13 @@ class ContentSeeder extends Seeder
             }
         }
 
+        // Staff need a rate to book the pool. Unpriced and off the website until the owner sets them up.
+        if (Package::where('kind', 'pool')->doesntExist()) {
+            foreach (['Private pool hire' => ['per hour', 'The whole pool to yourselves.'], 'Pool swim' => ['per person per hour', 'A shared swim, by the hour.']] as $name => [$unit, $text]) {
+                Package::create(['kind' => 'pool', 'name' => $name, 'unit' => $unit, 'text' => $text, 'is_published' => false]);
+            }
+        }
+
         if (GalleryPhoto::doesntExist()) {
             foreach (config('content.gallery') as $shot) {
                 GalleryPhoto::create(['path' => $path($shot['photo'])] + collect($shot)->only('category', 'alt')->all());

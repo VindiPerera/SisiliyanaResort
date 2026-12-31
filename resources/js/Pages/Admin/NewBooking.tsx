@@ -73,7 +73,7 @@ export default function NewBooking({ types, roomTypes, packages, times, poolHour
                     {(type === 'dayout' || type === 'pool' || type === 'wedding') && (
                         <Select label="Package" required={type !== 'wedding'} {...field('package_id')}>
                             <option value="">Choose</option>
-                            {packages.filter((p) => p.kind === type || (type === 'dayout' && p.kind === 'special')).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                            {packages.filter((p) => p.kind === type || (type === 'dayout' && p.kind === 'special')).map((p) => <option key={p.id} value={p.id}>{p.name}{type === 'pool' && ` · ${p.price === null ? p.unit : `${lkr(p.price)} ${p.unit}`}`}</option>)}
                         </Select>
                     )}
                     <Input label={type === 'room' ? 'Check in' : 'Date'} type="date" required disabled={inHouse} min={editing ? undefined : today()} {...field('date')} />
