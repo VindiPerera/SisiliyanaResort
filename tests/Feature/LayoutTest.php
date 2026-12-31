@@ -18,7 +18,7 @@ test('pages render with the hotline and WhatsApp details', function (string $url
         ->where('resort.whatsapp', 'https://wa.me/94718842278'));
 })->with([
     ['/', 'Home'],
-    ['/rooms', 'ComingSoon'],
+    ['/account/manage', 'ComingSoon'],
     ['/styleguide', 'Styleguide/Site'],
     ['/styleguide/booking', 'Styleguide/Booking'],
     ['/styleguide/portal', 'Styleguide/Portal'],

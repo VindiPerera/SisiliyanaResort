@@ -23,6 +23,10 @@ composer install; npm install
 Copy-Item .env.example .env; php artisan key:generate; php artisan migrate
 ```
 
+## Adding prices and changing text
+
+Edit `config/content.php`. Replace `'price' => null` with a number such as `'price' => 12500`, then run `php artisan config:clear`.
+
 ## Checks
 
 ```powershell

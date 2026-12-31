@@ -1,24 +1,28 @@
 <?php
 
+use App\Http\Controllers\ContactClickController;
+use App\Http\Controllers\SiteController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::inertia('/', 'Home')->name('home');
+Route::controller(SiteController::class)->group(function () {
+    Route::get('/', 'home')->name('home');
+    Route::get('/rooms', 'rooms');
+    Route::get('/rooms/{slug}', 'room');
+    Route::get('/restaurant', 'restaurant');
+    Route::get('/day-out', 'dayOut');
+    Route::get('/wedding-hall', 'wedding');
+    Route::get('/offers', 'offers');
+    Route::get('/gallery', 'gallery');
+    Route::get('/about', 'about');
+    Route::get('/contact', 'contact');
+    Route::get('/faq', 'faq');
+});
 
-// Placeholders so navigation works until each page is built.
-foreach ([
-    'rooms' => 'Rooms',
-    'restaurant' => 'Restaurant',
-    'day-out' => 'Day-out packages',
-    'wedding-hall' => 'Wedding hall',
-    'offers' => 'Offers',
-    'gallery' => 'Gallery',
-    'about' => 'About',
-    'contact' => 'Contact',
-    'faq' => 'Questions and policies',
-    'account/manage' => 'Manage your booking',
-    'admin/login' => 'Staff sign in',
-] as $uri => $title) {
+Route::post('/contact-click', ContactClickController::class)->middleware('throttle:30,1');
+
+// Guest accounts and the staff portal arrive in Phase 3.
+foreach (['account/manage' => 'Manage your booking', 'admin/login' => 'Staff sign in'] as $uri => $title) {
     Route::get($uri, fn () => Inertia::render('ComingSoon', ['title' => $title]));
 }
 

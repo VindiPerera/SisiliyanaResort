@@ -1,4 +1,5 @@
 import { createInertiaApp } from '@inertiajs/react';
+import { trackContactLinks } from './lib/trackClicks';
 
 createInertiaApp({
     title: (title) => (title ? `${title} | Sisiliyana Stone Resort` : 'Sisiliyana Stone Resort'),
@@ -11,3 +12,5 @@ createInertiaApp({
     },
     progress: { color: '#d4af37' },
 });
+
+trackContactLinks();

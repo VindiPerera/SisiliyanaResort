@@ -9,6 +9,6 @@ return [
     'tel' => 'tel:+94718842278',
     'whatsapp' => 'https://wa.me/94718842278',
     'email' => 'sisilianastoneresort@gmail.com',
-    'address' => 'Gonapola 12410, Sri Lanka',
+    'address' => '260/94/1A Olaboduwa Watta, Rose Garden, Gonapola 12410, Sri Lanka',
     'hours' => 'Open 24 hours',
 ];
