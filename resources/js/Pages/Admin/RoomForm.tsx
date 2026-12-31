@@ -31,7 +31,7 @@ export default function RoomForm({ room }: { room: Editable | null }) {
     return (
         <PortalLayout title={room ? `Edit ${room.name}` : 'Add room'}>
             <Panel>
-                <form onSubmit={submit} className="grid max-w-3xl gap-4 sm:grid-cols-2">
+                <form onSubmit={submit} className="grid grid-cols-1 max-w-3xl gap-4 sm:grid-cols-2">
                     <div className="sm:col-span-2"><FormError errors={form.errors} /></div>
                     <Input label="Name" required {...field('name')} />
                     <Input label="Beds" required placeholder="1 king bed" {...field('bed')} />

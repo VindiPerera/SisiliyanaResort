@@ -34,7 +34,7 @@ export default function PackageForm({ item }: { item: Item | null }) {
     return (
         <PortalLayout title={item ? `Edit ${item.name}` : 'Add package'}>
             <Panel>
-                <form onSubmit={submit} className="grid max-w-3xl gap-4 sm:grid-cols-2">
+                <form onSubmit={submit} className="grid grid-cols-1 max-w-3xl gap-4 sm:grid-cols-2">
                     <div className="sm:col-span-2"><FormError errors={form.errors} /></div>
                     <Select label="Package type" {...field('kind')}>
                         <option value="dayout">Day-out</option>

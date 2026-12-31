@@ -21,7 +21,7 @@ export default function Gallery({ photos }: { photos: Shot[] }) {
     return (
         <PortalLayout title="Manage gallery">
             <Panel title="Add a photo">
-                <form onSubmit={submit} className="grid max-w-3xl gap-4 sm:grid-cols-2">
+                <form onSubmit={submit} className="grid grid-cols-1 max-w-3xl gap-4 sm:grid-cols-2">
                     <div className="sm:col-span-2"><FormError errors={form.errors} /></div>
                     <Select label="Category" value={form.data.category} onChange={(e) => form.setData('category', e.target.value)}>
                         {['Resort', 'Rooms', 'Food', 'Day-outs', 'Weddings'].map((c) => <option key={c}>{c}</option>)}
