@@ -4,13 +4,14 @@ import { ButtonLink } from '@/Components/ui/Button';
 import PortalLayout from '@/Layouts/PortalLayout';
 import type { Row } from '@/lib/bookings';
 
-export default function Dashboard({ stats, pending }: { stats: Record<string, number>; pending: Row[] }) {
+export default function Dashboard({ stats, lists }: { stats: Record<string, number>; lists: Record<string, Row[]> }) {
     return (
         <PortalLayout title="Dashboard" action={<ButtonLink href="/admin/bookings/new" variant="portal">New booking</ButtonLink>}>
             <div className="grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-3.5">
                 {Object.entries(stats).map(([label, value]) => <StatCard key={label} label={label} value={value} />)}
             </div>
-            <Panel title="Bookings waiting for confirmation"><BookingTable rows={pending} /></Panel>
+            {Object.entries(lists).map(([title, rows]) => <Panel key={title} title={title}><BookingTable rows={rows} /></Panel>)}
+            {Object.keys(lists).length === 0 && <Panel><p className="text-sm text-muted-light">Nothing needs attention right now.</p></Panel>}
         </PortalLayout>
     );
 }

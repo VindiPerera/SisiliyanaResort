@@ -35,6 +35,17 @@ enum Role: string
         return in_array($type, $this->bookingTypes(), true);
     }
 
+    /** Room calendar blocks, room numbers and guests' ID documents. */
+    public function handlesRooms(): bool
+    {
+        return $this === self::Owner || $this === self::FrontOffice;
+    }
+
+    public function cleansRooms(): bool
+    {
+        return $this->handlesRooms() || $this === self::Housekeeping;
+    }
+
     /** Reports, expenses and the overview of all money. */
     public function seesAccounts(): bool
     {

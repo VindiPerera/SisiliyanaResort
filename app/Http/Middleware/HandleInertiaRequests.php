@@ -18,6 +18,9 @@ class HandleInertiaRequests extends Middleware
                 'name' => $request->user()->name,
                 'prices' => $request->user()->role->managesPrices(),
                 'accounts' => $request->user()->role->seesAccounts(),
+                'customers' => $request->user()->role->bookingTypes() !== [],
+                'calendar' => in_array('room', $request->user()->role->bookingTypes(), true),
+                'housekeeping' => $request->user()->role->cleansRooms(),
             ] : null,
             'flash' => fn () => ['success' => $request->hasSession() ? $request->session()->get('success') : null],
         ];

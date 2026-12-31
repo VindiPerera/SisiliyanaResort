@@ -6,9 +6,11 @@ use App\Actions\StorePhoto;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\Package;
+use App\Models\RoomBlock;
 use App\Models\RoomType;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -48,6 +50,12 @@ class RoomController extends Controller
     public function update(Request $request, RoomType $room, StorePhoto $photo): RedirectResponse
     {
         $data = $this->data($request);
+
+        $highest = (int) DB::table('room_nights')->where('room_type_id', $room->id)->where('date', '>=', today()->toDateString())->max('unit');
+        if ($data['quantity'] < $highest) {
+            throw ValidationException::withMessages(['quantity' => "Room $highest of this type has bookings or blocks ahead, so keep at least $highest."]);
+        }
+
         // Only paths the room already has can be kept, so no other file can be named.
         $kept = array_values(array_intersect($room->photos ?? [], $request->input('keep', [])));
         $removed = array_diff($room->photos ?? [], $kept);
@@ -68,6 +76,8 @@ class RoomController extends Controller
             throw ValidationException::withMessages(['delete' => 'Delete this room’s packages first.']);
         }
 
+        // Blocks take their nights with them.
+        RoomBlock::where('room_type_id', $room->id)->delete();
         $room->delete();
         StorePhoto::delete(...($room->photos ?? []));
 

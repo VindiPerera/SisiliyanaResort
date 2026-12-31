@@ -2,11 +2,14 @@ import { Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import { cn } from '@/lib/cn';
 
-type Staff = { name: string; prices: boolean; accounts: boolean } | null;
+type Staff = { name: string; prices: boolean; accounts: boolean; customers: boolean; calendar: boolean; housekeeping: boolean } | null;
 
 const modules = [
     ['/admin', 'Dashboard'],
     ['/admin/bookings', 'All bookings'],
+    ['/admin/calendar', 'Room calendar'],
+    ['/admin/customers', 'Customers'],
+    ['/admin/housekeeping', 'Housekeeping'],
     ['/admin/bookings?type=room', 'Rooms'],
     ['/admin/bookings?type=dayout', 'Day-outs'],
     ['/admin/bookings?type=wedding', 'Weddings'],
@@ -17,7 +20,15 @@ const modules = [
     ['/admin/rooms', 'Manage rooms'],
     ['/admin/packages', 'Manage packages'],
     ['/admin/gallery', 'Manage gallery'],
+    ['/admin/users', 'Staff accounts'],
 ] as const;
+
+/** Links not everyone gets, with the permission each needs. */
+const needs: Record<string, 'prices' | 'accounts' | 'customers' | 'calendar' | 'housekeeping'> = {
+    '/admin/rooms': 'prices', '/admin/packages': 'prices', '/admin/gallery': 'prices', '/admin/users': 'prices',
+    '/admin/billing': 'accounts', '/admin/expenses': 'accounts', '/admin/reports': 'accounts',
+    '/admin/customers': 'customers', '/admin/calendar': 'calendar', '/admin/housekeeping': 'housekeeping',
+};
 
 /** `current` overrides URL matching, for previews. */
 export function Sidebar({ current }: { current?: string }) {
@@ -34,8 +45,7 @@ export function Sidebar({ current }: { current?: string }) {
                 <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="ml-auto cursor-pointer px-2 py-3 font-extrabold text-gold-light md:hidden">{open ? 'Close' : 'Menu'}</button>
             </div>
             <nav aria-label="Portal" className={cn('flex-col gap-1 md:flex', open ? 'flex' : 'hidden')}>
-                {modules.filter(([href]) => (!['/admin/rooms', '/admin/packages', '/admin/gallery'].includes(href) || props.staff?.prices !== false)
-                    && (!['/admin/billing', '/admin/expenses', '/admin/reports'].includes(href) || props.staff?.accounts !== false)).map(([href, label]) => {
+                {modules.filter(([href]) => { const need = needs[href]; return !need || props.staff?.[need] !== false; }).map(([href, label]) => {
                     const [base, query] = href.split('?');
                     const active = base === '/admin' ? path === base : path.startsWith(base) && (base !== '/admin/bookings' || query?.split('=')[1] === type);
 
@@ -49,6 +59,7 @@ export function Sidebar({ current }: { current?: string }) {
             {props.staff && (
                 <div className={cn('mt-4 border-t border-line px-3.5 pt-4 text-sm text-[#e8dfc8] md:block', !open && 'hidden')}>
                     {props.staff.name}
+                    <Link href="/admin/password" className="block py-2 font-semibold">Change password</Link>
                     <button type="button" onClick={() => router.post('/admin/logout')} className="block cursor-pointer py-2 font-extrabold text-gold-light">Sign out</button>
                 </div>
             )}

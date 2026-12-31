@@ -10,15 +10,18 @@ class Booking extends Model
     /** Statuses that still occupy a room, a day-out place or a table. */
     public const ACTIVE = ['pending', 'confirmed', 'checked_in', 'checked_out'];
 
-    /** What each status may move to. */
-    public const NEXT = [
+    /** What each status may move to. next() narrows this by type and date. */
+    private const NEXT = [
         'pending' => ['confirmed', 'cancelled'],
-        'confirmed' => ['checked_in', 'no_show', 'cancelled'],
-        'checked_in' => ['checked_out'],
-        'checked_out' => [],
-        'cancelled' => [],
-        'no_show' => [],
+        'confirmed' => ['checked_in', 'checked_out', 'no_show', 'cancelled'],
+        'checked_in' => ['checked_out', 'confirmed'], // confirmed: undo a wrong check-in
+        'checked_out' => ['checked_in'], // undo a wrong check-out
+        'cancelled' => ['pending'],
+        'no_show' => ['pending'],
     ];
+
+    /** Statuses in which dates, room and numbers may still be changed. */
+    public const EDITABLE = ['pending', 'confirmed', 'checked_in'];
 
     /** The booking price no longer counts once it is called off; fees added as charges still do. */
     public const CALLED_OFF = ['cancelled', 'no_show'];
@@ -34,7 +37,49 @@ class Booking extends Model
 
     protected function casts(): array
     {
-        return ['date' => 'date:Y-m-d', 'end_date' => 'date:Y-m-d', 'hall_date' => 'date:Y-m-d'];
+        return ['date' => 'date:Y-m-d', 'end_date' => 'date:Y-m-d', 'hall_date' => 'date:Y-m-d', 'room_units' => 'array'];
+    }
+
+    public function next(): array
+    {
+        $arrives = in_array($this->type, ['room', 'dayout'], true);
+        $started = $this->date->lte(today());
+
+        return array_values(array_filter(self::NEXT[$this->status], fn ($to) => match (true) {
+            $to === 'no_show' => $started,
+            $to === 'checked_in' && $this->status === 'confirmed' => $arrives && $started && ($this->end_date === null || $this->end_date->gte(today())),
+            // Weddings and tables have no check-in: once the day comes they are marked completed.
+            $to === 'checked_out' && $this->status === 'confirmed' => ! $arrives && $started,
+            $to === 'checked_in' && $this->status === 'checked_out' => $arrives && ($this->end_date ?? $this->date)->gte(today()),
+            default => true,
+        }));
+    }
+
+    /** Room numbers held, as of the last night on record. */
+    public function units(): array
+    {
+        $nights = DB::table('room_nights')->where('booking_id', $this->id)->get(['unit', 'date']);
+
+        if ($nights->isEmpty()) {
+            return $this->room_units ?? [];
+        }
+
+        return $nights->where('date', $nights->max('date'))->pluck('unit')->map(fn ($u) => (int) $u)->sort()->values()->all();
+    }
+
+    public function log(string $action): void
+    {
+        $this->events()->create(['user_id' => auth()->id(), 'action' => mb_substr($action, 0, 300)]);
+    }
+
+    public function events()
+    {
+        return $this->hasMany(BookingEvent::class)->latest('id');
+    }
+
+    public function customer()
+    {
+        return $this->belongsTo(Customer::class);
     }
 
     public function charges()

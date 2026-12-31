@@ -1,8 +1,10 @@
 <?php
 
+use App\Actions\CreateBooking;
 use App\Models\Booking;
 use App\Models\Package;
 use App\Models\RoomType;
+use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Symfony\Component\Process\Process;
 use Tests\TestCase;
@@ -57,4 +59,20 @@ test('two staff cannot confirm weddings on the same date', function () {
 
     expect(race(['confirm', ['id' => $make()->id]], ['confirm', ['id' => $make()->id]]))->toBe(['booked', 'refused'])
         ->and(Booking::where('status', 'confirmed')->count())->toBe(1);
+});
+
+test('two desks cannot both collect the same balance', function () {
+    $booking = Booking::create(['type' => 'room', 'reference' => 'SSR-PAY001', 'status' => 'confirmed', 'source' => 'staff', 'date' => '2030-05-01', 'end_date' => '2030-05-02', 'guests' => 2, 'name' => 'Racer', 'phone' => '0771234567', 'total' => 1000]);
+    $data = ['id' => $booking->id, 'user' => User::value('id'), 'payment' => ['kind' => 'payment', 'method' => 'cash', 'amount' => 1000, 'paid_on' => today()->toDateString()]];
+
+    expect(race(['pay', $data], ['pay', $data]))->toBe(['booked', 'refused'])
+        ->and($booking->paid())->toBe(1000);
+});
+
+test('a date change and a new booking cannot both take the last room', function () {
+    $room = RoomType::first();
+    $data = ['room_type_id' => $room->id, 'date' => '2030-05-01', 'end_date' => '2030-05-03', 'rooms' => 1, 'guests' => 2, 'name' => 'Racer', 'phone' => '0771234567'];
+    $existing = app(CreateBooking::class)->room(['date' => '2030-06-01', 'end_date' => '2030-06-03', 'phone' => '0712223333'] + $data);
+
+    expect(race(['move', ['id' => $existing->id, 'details' => $data]], ['room', $data]))->toBe(['booked', 'refused']);
 });

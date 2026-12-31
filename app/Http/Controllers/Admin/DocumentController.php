@@ -5,11 +5,12 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\Payment;
+use App\Support\Receipt;
 use Dompdf\Dompdf;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
-/** Receipts and invoices: a PDF to send to the guest, or a narrow page for the receipt printer. */
+/** Receipts and invoices: a PDF to send to the guest, or text for the receipt printer. */
 class DocumentController extends Controller
 {
     public function receiptPdf(Request $request, Payment $payment): Response
@@ -119,8 +120,15 @@ class DocumentController extends Controller
 
     private function printable(array $data): Response
     {
-        return response()->view('documents.thermal', $data + [
-            'resort' => config('resort'), 'width' => config('billing.receipt_width'), 'description' => self::describe($data['booking']),
-        ]);
+        $data += ['resort' => config('resort'), 'description' => self::describe($data['booking'])];
+        $receipts = [];
+        foreach (Receipt::PAPERS as $width => $paper) {
+            $receipts[$width] = [
+                'text' => implode("\n", Receipt::lines($data, $paper['cols'])),
+                'raw' => base64_encode(Receipt::escpos($data, $width)),
+            ];
+        }
+
+        return response()->view('documents.thermal', ['number' => $data['number'], 'receipts' => $receipts, 'width' => config('billing.receipt_width')]);
     }
 }

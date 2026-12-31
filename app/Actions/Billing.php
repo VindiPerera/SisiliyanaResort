@@ -30,11 +30,14 @@ class Billing
                 self::fail('amount', $bill > $paid ? 'The balance is LKR '.number_format($bill - $paid).'. Enter that or less.' : 'Nothing is owing on this booking.');
             }
 
-            return $booking->payments()->create($data + [
+            $payment = $booking->payments()->create($data + [
                 'bill_total' => $bill,
                 'paid_to_date' => $paid + ($data['kind'] === 'refund' ? -$amount : $amount),
                 'received_by' => $user->id,
             ]);
+            $booking->log(ucfirst($data['kind']).' LKR '.number_format($amount).' ('.$payment->number().')');
+
+            return $payment;
         });
     }
 
@@ -45,6 +48,7 @@ class Billing
 
             $booking->charges()->create(['unit_price' => $unit, 'amount' => $unit * $data['qty'], 'created_by' => $user->id] + $data);
             self::mustNotBeNegative($booking);
+            $booking->log("Bill line added: {$data['description']}, LKR ".number_format($unit * $data['qty']));
         });
     }
 
@@ -53,6 +57,7 @@ class Billing
         $this->locked(Booking::findOrFail($charge->booking_id), function (Booking $booking) use ($charge, $reason, $user) {
             self::markVoid($booking->charges()->findOrFail($charge->id), $reason, $user);
             self::mustNotBeNegative($booking);
+            $booking->log("Bill line voided: {$charge->description} ($reason)");
         });
     }
 
@@ -64,6 +69,8 @@ class Billing
             if ($booking->paid() < 0) {
                 self::fail('void', 'Void the refund first: it would be more than the money received.');
             }
+
+            $booking->log("Receipt {$payment->number()} voided ($reason)");
         });
     }
 

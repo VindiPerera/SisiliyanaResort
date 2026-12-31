@@ -53,3 +53,11 @@ npm run build
 - Amounts are whole rupees. No tax or service charge is added automatically; add it as a bill line.
 - Billing, Expenses and Reports are for the owner and accounts roles.
 - After updating: `composer install`, `php artisan migrate`, `npm run build`.
+
+## Day-to-day operations
+
+- **Changes:** open a booking to change its dates, room or numbers, extend or shorten a stay, move rooms, or undo a wrong cancellation, check-in or check-out. Availability is checked each time, and the booking's History shows who did what.
+- **Room calendar:** 14 days per screen. Click a free night to book it; block a room for repairs.
+- **Housekeeping:** check-out and room moves mark a room for cleaning.
+- **Customers:** one record per mobile number. ID numbers are encrypted with `APP_KEY`, so back that key up; without it they cannot be read.
+- **Staff accounts:** the owner adds staff and switches accounts off.

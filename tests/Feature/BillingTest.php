@@ -39,12 +39,14 @@ test('a bill can be paid in parts, including after check-out', function () {
     payment($booking, 5000)->assertSessionHasNoErrors();
     expect([$booking->bill(), $booking->paid()])->toBe([20000, 5000]);
 
+    $this->travelTo('2027-02-10 14:00');
+
     foreach (['confirmed', 'checked_in', 'checked_out'] as $status) {
         $this->post("/admin/bookings/{$booking->id}/status", ['status' => $status])->assertSessionHasNoErrors();
     }
 
     payment($booking, 15001)->assertSessionHasErrors('amount');
-    payment($booking, 15000, ['method' => 'card'])->assertSessionHasNoErrors();
+    payment($booking, 15000, ['method' => 'card', 'paid_on' => '2027-02-10'])->assertSessionHasNoErrors();
     expect($booking->paid())->toBe(20000)
         ->and(Payment::latest('id')->first()->only('bill_total', 'paid_to_date'))->toBe(['bill_total' => 20000, 'paid_to_date' => 20000]);
 });
@@ -98,6 +100,13 @@ test('receipts and invoices come as PDF and as a printer page', function () {
     }
 
     $this->get("/admin/payments/$id/receipt")->assertOk()->assertSee(Payment::sole()->number())->assertSee('15,000')->assertSee('80mm', false);
+
+    // What goes to the printer is ESC/POS text that fits the paper and ends with a cut.
+    $receipts = $this->get("/admin/bookings/{$booking->id}/invoice")->viewData('receipts');
+    foreach ([80 => 48, 58 => 32] as $width => $cols) {
+        expect(max(array_map('strlen', explode("\n", $receipts[$width]['text']))))->toBe($cols)
+            ->and(base64_decode($receipts[$width]['raw']))->toStartWith("\x1b@")->toEndWith("\x1dV\x41\x03")->toContain($receipts[$width]['text']);
+    }
     $this->get("/admin/bookings/{$booking->id}/invoice")->assertOk()->assertSee('Nimal Perera')->assertSee('20,000');
 });
 

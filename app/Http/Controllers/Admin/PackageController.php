@@ -109,6 +109,11 @@ class PackageController extends Controller
         ]);
         unset($data['photo'], $data['new_photos']);
 
+        // A left-over date would hide a package that is no longer a special.
+        if ($data['kind'] !== 'special') {
+            $data['event_date'] = null;
+        }
+
         // Room-only settings mean nothing on other kinds.
         if ($data['kind'] !== 'room') {
             $data = ['room_type_id' => null, 'min_nights' => null, 'max_guests' => null] + $data;

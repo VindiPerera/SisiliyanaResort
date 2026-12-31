@@ -11,7 +11,19 @@
       "Bash(python3 -c \"import playwright; print\\('py'\\)\")",
       "Bash(npm ls *)",
       "Bash(npm run *)",
-      "Bash(DB_CONNECTION=mysql php artisan test tests/Feature/BillingTest.php)"
+      "Bash(DB_CONNECTION=mysql php artisan test tests/Feature/BillingTest.php)",
+      "Bash(grep -iE 'receipt|recipt|invoice|logo|print|bill|voucher|\\\\.\\(png|jpe?g|svg|webp|ico\\)$')",
+      "Read(//usr/bin/**)",
+      "Bash(lpstat -p -d)",
+      "Bash(lpoptions -p POS-80)",
+      "Bash(lpoptions -p POS-80 -l)",
+      "Bash(lpstat -v)",
+      "Bash(lsusb)",
+      "Bash(cd /home/nushan/JaanNetwork/SisiliyanaResort; rm public/images/uploads/R27Ee3Cm4lEg30T74gOa7MdhTl1DDFm0.webp; grep -E \"^\\\\[20.*\\(ERROR|CRITICAL\\)\" storage/logs/laravel.log | tail -8 | cut -c1-600)",
+      "Bash(vendor/bin/pint --test app/Support/Receipt.php app/Http/Controllers/Admin/DocumentController.php tests/Feature/BillingTest.php)",
+      "Bash(php /tmp/claude-1000/s/145380198829/scratchpad/show.php)",
+      "Bash(ps -eo pid,ppid,lstart,cmd)",
+      "Bash(grep -oE \"SQLSTATE\\\\[[0-9A-Z]+\\\\][^\\\\\\\\]{0,160}\" /home/nushan/.claude/projects/-home-nushan-JaanNetwork-SisiliyanaResort/499cdd42-c8b3-44d8-978e-ff593e4dbe5e/tool-results/bwfozin52.txt)"
     ],
     "additionalDirectories": [
       "/home/nushan/JaanNetwork/SisiliyanaResort/public/images/uploads"
