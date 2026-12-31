@@ -39,12 +39,24 @@ class DocumentController extends Controller
         $this->allow($request, $booking);
         $refund = $payment->kind === 'refund';
 
+        // The bill as it stood when this money was taken, so a reprint still adds up to its "Total bill".
+        $charges = $booking->charges()
+            ->where('created_at', '<=', $payment->created_at)
+            ->where(fn ($q) => $q->whereNull('voided_at')->orWhere('voided_at', '>', $payment->created_at))
+            ->orderBy('id')->get();
+        $lines = $charges->map(fn ($c) => [$c->description, $c->qty, $c->unit_price, $c->amount])->all();
+        // What is left of the total after the added items is the price of the booking itself.
+        $price = $payment->bill_total === null ? 0 : $payment->bill_total - $charges->sum('amount');
+        if ($price > 0) {
+            array_unshift($lines, [self::describe($booking), 1, $price, $price]);
+        }
+
         return [
             'title' => $refund ? 'Refund receipt' : 'Payment receipt',
             'number' => $payment->number(),
             'date' => $payment->paid_on->format('j M Y'),
             'booking' => $booking,
-            'lines' => [],
+            'lines' => $lines,
             'payments' => [],
             'totals' => array_filter([
                 [$refund ? 'Amount refunded' : 'Amount received', $payment->amount],

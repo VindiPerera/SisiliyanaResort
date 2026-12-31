@@ -170,3 +170,16 @@ test('a room package is shown on the website and priced into a booking', functio
     $this->get('/rooms')->assertInertia(fn (Page $p) => $p->has('roomPackages', 0));
     $this->get("/packages/{$package->id}")->assertNotFound();
 });
+
+test('a payment receipt lists the items added to the bill at that time', function () {
+    $booking = booked();
+    $add = fn (string $name) => $this->post("/admin/bookings/{$booking->id}/charges", ['category' => 'food', 'description' => $name, 'qty' => 2, 'unit_price' => 1500]);
+
+    $add('Lunch buffet');
+    payment($booking, 5000);
+    $this->travel(1)->minutes();
+    $add('Late dinner');
+
+    $receipt = $this->get('/admin/payments/'.Payment::sole()->id.'/receipt')->assertOk()->viewData('receipts')[80];
+    expect($receipt)->toContain('Lunch buffet', '3,000', '20,000', 'LKR 23,000')->not->toContain('Late dinner');
+});

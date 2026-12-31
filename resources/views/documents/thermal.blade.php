@@ -6,13 +6,15 @@
 <title>{{ $number }}</title>
 {{-- The receipt as it will print. The Print button opens the browser's print window, where staff choose a connected printer. --}}
 <style>
-    body { box-sizing: border-box; margin: 0 auto; font-family: monospace; color: #000; }
-    /* 48 (or 32) characters fill the printable width. */
-    [data-paper="80"] body { width: 72mm; font-size: 2.45mm; }
-    [data-paper="58"] body { width: 48mm; font-size: 2.45mm; }
-    [data-paper="a5"] body { width: 128mm; font-size: 4.3mm; }
-    [data-paper="a4"] body { width: 180mm; font-size: 6mm; }
-    pre { margin: 0; font: inherit; line-height: 1.3; }
+    body { box-sizing: border-box; margin: 0 auto; font-family: "DejaVu Sans Mono", "Liberation Mono", monospace; color: #000; }
+    /* Tall, narrow letters like a receipt printer's own: 48 (or 32) across the printable width,
+       each about 1.5mm wide and 3mm high. They are set large and then squeezed sideways. */
+    [data-paper="80"] body { width: 72mm; font-size: 3.3mm; }
+    [data-paper="58"] body { width: 48mm; font-size: 3.3mm; }
+    [data-paper="a5"] body { width: 128mm; font-size: 5.9mm; }
+    [data-paper="a4"] body { width: 180mm; font-size: 8.25mm; }
+    pre { margin: 0; font: inherit; line-height: 1.12; width: max-content; transform: scaleX(.75); transform-origin: left top; }
+    .paper { overflow: hidden; }
     pre[data-width="58"], [data-paper="58"] pre[data-width="80"] { display: none; }
     [data-paper="58"] pre[data-width="58"] { display: block; }
     /* The logo is gold on black. Shown as dark on white, as it prints. */
@@ -37,9 +39,11 @@
     <div>Press Print, choose your printer, and set margins to None.</div>
 </div>
 <img class="logo" src="/images/logo.png" alt="">
+<div class="paper">
 @foreach ($receipts as $paper => $receipt)
 <pre data-width="{{ $paper }}">{{ $receipt }}</pre>
 @endforeach
+</div>
 <script>
     const root = document.documentElement;
     const select = document.getElementById('paper');
