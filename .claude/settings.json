@@ -10,7 +10,8 @@
       "Bash(vendor/bin/pint --dirty)",
       "Bash(python3 -c \"import playwright; print\\('py'\\)\")",
       "Bash(npm ls *)",
-      "Bash(npm run *)"
+      "Bash(npm run *)",
+      "Bash(DB_CONNECTION=mysql php artisan test tests/Feature/BillingTest.php)"
     ],
     "additionalDirectories": [
       "/home/nushan/JaanNetwork/SisiliyanaResort/public/images/uploads"
