@@ -1,0 +1,29 @@
+import { Head } from '@inertiajs/react';
+import type { ReactNode } from 'react';
+import { Sidebar } from '@/Components/portal/Sidebar';
+import { Toast } from '@/Components/ui/Toast';
+
+type Props = { title: string; action?: ReactNode; current?: string; user?: string; children: ReactNode };
+
+export default function PortalLayout({ title, action, current, user, children }: Props) {
+    return (
+        <div className="flex min-h-screen flex-col bg-portal text-[#1c160a] md:flex-row">
+            <Head title={title} />
+            <Sidebar current={current} />
+            <div className="min-w-0 flex-1">
+                <header className="flex flex-wrap items-center justify-between gap-3 border-b border-portal-line bg-white px-7 py-3.5">
+                    <input type="search" aria-label="Search" placeholder="Search guest, booking or room" className="h-11 w-80 max-w-full rounded-control border border-field px-3.5" />
+                    {user && <span className="text-[13px] font-extrabold">{user}</span>}
+                </header>
+                <main className="grid animate-rise content-start gap-5 p-7">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <h1 className="font-display text-4xl font-bold">{title}</h1>
+                        {action}
+                    </div>
+                    {children}
+                </main>
+            </div>
+            <Toast />
+        </div>
+    );
+}

@@ -1,0 +1,101 @@
+@import '@fontsource/cormorant-garamond/500.css';
+@import '@fontsource/cormorant-garamond/500-italic.css';
+@import '@fontsource/cormorant-garamond/700.css';
+@import '@fontsource/manrope/400.css';
+@import '@fontsource/manrope/600.css';
+@import '@fontsource/manrope/800.css';
+@import '@fontsource/noto-serif-sinhala/600.css';
+@import 'tailwindcss';
+
+@theme {
+    --color-night: #0b0906;
+    --color-ink: #171104;
+    --color-surface: #15110a;
+    --color-line: #3a2f15;
+    --color-line-strong: #6d5719;
+    --color-gold: #d4af37;
+    --color-gold-light: #f2d479;
+    --color-gold-ink: #7a5c0e;
+    --color-ivory: #f6efdd;
+    --color-portal: #f7f3e8;
+    --color-portal-line: #e8dfc4;
+    --color-muted-dark: #cfc3a1;
+    --color-muted-light: #5b5134;
+    --color-field: #bba875;
+
+    --font-display: 'Cormorant Garamond', serif;
+    --font-sans: 'Manrope', sans-serif;
+    --font-sinhala: 'Noto Serif Sinhala', serif;
+
+    --radius-pill: 40px;
+    --radius-card: 20px;
+    --radius-control: 10px;
+
+    --ease-soft: cubic-bezier(.2, .8, .2, 1);
+
+    --animate-rise: rise 1s var(--ease-soft) backwards;
+    --animate-zoom: zoom 14s ease-in-out infinite alternate;
+    --animate-ticker: ticker 28s linear infinite;
+    --animate-shimmer: shimmer 1.6s linear infinite;
+
+    @keyframes rise { from { opacity: 0; transform: translateY(40px); } }
+    @keyframes zoom { from { transform: scale(1); } to { transform: scale(1.12); } }
+    @keyframes ticker { to { transform: translateX(-50%); } }
+    @keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+}
+
+@layer base {
+    body { @apply bg-night font-sans text-ivory antialiased; }
+    :focus-visible { outline: 3px solid var(--color-gold); outline-offset: 2px; }
+}
+
+@layer components {
+    .gold {
+        background: linear-gradient(100deg, #b8891f, #f7e29a, #b8891f, #f7e29a, #b8891f);
+        background-size: 200% 100%;
+        animation: shine 6s linear infinite;
+        color: var(--color-ink);
+    }
+
+    /* Ring is a pseudo-element so only transform and opacity animate. */
+    .pulse { position: relative; }
+    .pulse::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border: 2px solid var(--color-gold-light);
+        border-radius: inherit;
+        pointer-events: none;
+        animation: ring 1.8s ease-out infinite;
+    }
+
+    .lift { transition: transform .45s var(--ease-soft), box-shadow .45s; }
+    .lift:hover { transform: translateY(-10px); box-shadow: 0 24px 60px rgb(212 175 55 / .22); }
+
+    @supports (animation-timeline: view()) {
+        .reveal {
+            animation: rise linear backwards;
+            animation-timeline: view();
+            animation-range: entry 0% entry 35%;
+        }
+    }
+
+    @supports not (animation-timeline: view()) {
+        .reveal { transition: opacity 1s var(--ease-soft), transform 1s var(--ease-soft); }
+        .reveal[data-hidden] { opacity: 0; transform: translateY(40px); }
+    }
+}
+
+@keyframes shine { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@keyframes ring { from { opacity: .7; transform: scale(1); } to { opacity: 0; transform: scale(1.12, 1.45); } }
+
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: .35s; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .pulse::after { display: none; }
+    .lift:hover { transform: none; }
+    .reveal[data-hidden] { opacity: 1; transform: none; }
+    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

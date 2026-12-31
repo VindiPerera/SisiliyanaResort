@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M02 Mobile booking</title>
+</head>
+<body>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&amp;family=Manrope:wght@400;600;800&amp;family=Noto+Serif+Sinhala:wght@600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0b0906}a{color:#f2d479;text-decoration:none}a:hover{color:#fff1bd}
+@keyframes rise{from{opacity:0;transform:translateY(40px)}}
+@keyframes zoom{from{transform:scale(1)}to{transform:scale(1.12)}}
+@keyframes shine{from{background-position:200% 0}to{background-position:-200% 0}}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(242,212,121,.65)}100%{box-shadow:0 0 0 22px rgba(242,212,121,0)}}
+@keyframes slide{to{transform:translateX(-50%)}}
+.rise{animation:rise 1s cubic-bezier(.2,.8,.2,1) backwards}.d1{animation-delay:.15s}.d2{animation-delay:.3s}.d3{animation-delay:.45s}
+.zoom{animation:zoom 14s ease-in-out infinite alternate}
+.gold{background:linear-gradient(100deg,#b8891f,#f7e29a,#b8891f,#f7e29a,#b8891f);background-size:200% 100%;animation:shine 6s linear infinite}
+.pulse{animation:ring 1.8s ease-out infinite}.ticker{animation:slide 28s linear infinite}
+.card{transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s}.card:hover{transform:translateY(-10px);box-shadow:0 24px 60px rgba(212,175,55,.22)}
+@supports (animation-timeline:view()){.reveal{animation:rise linear backwards;animation-timeline:view();animation-range:entry 0% entry 35%}}
+@media (prefers-reduced-motion:reduce){.rise,.zoom,.gold,.pulse,.ticker,.reveal{animation:none}.card{transition:none}}
+</style>
+<div style="width:390px;background:#0b0906;color:#f6efdd;font-family:Manrope,sans-serif;margin:0 auto"><header style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px"><img src="logo.png" alt="Sisiliyana logo" style="width:52px;height:52px;border-radius:50%"><details><summary style="min-width:44px;min-height:44px;line-height:44px;cursor:pointer;font-weight:800;color:#f2d479">Menu</summary><nav style="display:flex;flex-direction:column;gap:14px;padding:12px 0"><a href="Rooms.html">Rooms</a><a href="Restaurant.html">Restaurant</a><a href="DayOut.html">Day-out</a><a href="Wedding.html">Wedding hall</a></nav></details></header><div style="margin:8px 16px 16px;background:#f6efdd;color:#171104;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:14px"><h1 style="margin:0;font-family:'Cormorant Garamond',serif;font-size:36px">Book a room</h1><label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:800">Check in<input type="date" placeholder="" style="height:46px;border:1px solid #a89566;border-radius:10px;padding:0 12px;background:#fff;color:#171104;font:500 15px Manrope,sans-serif;width:100%;box-sizing:border-box"></label><label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:800">Check out<input type="date" placeholder="" style="height:46px;border:1px solid #a89566;border-radius:10px;padding:0 12px;background:#fff;color:#171104;font:500 15px Manrope,sans-serif;width:100%;box-sizing:border-box"></label><label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:800">Guests<select style="height:46px;border:1px solid #a89566;border-radius:10px;padding:0 12px;background:#fff;color:#171104;font:500 15px Manrope,sans-serif;width:100%;box-sizing:border-box"><option>2 adults</option><option>1 adult</option><option>Family</option></select></label><a href="BookRates.html" style="display:inline-block;text-align:center;padding:15px 28px;border-radius:40px;background:#171104;color:#f2d479;font-weight:800">Show rooms</a></div><div style="position:sticky;bottom:0;display:flex;gap:8px;padding:12px;background:#0b0906;border-top:1px solid #6d5719"><a href="https://wa.me/94718842278" style="flex:1;text-align:center;padding:16px 0;border:1px solid #d4af37;border-radius:40px;font-weight:800">WhatsApp</a><a href="tel:+94718842278" class="gold pulse" style="flex:2;text-align:center;padding:16px 0;border-radius:40px;color:#171104;font-weight:800">Call 071 884 2278</a></div></div>
+</body>
+</html>
