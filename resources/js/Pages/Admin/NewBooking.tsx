@@ -14,15 +14,18 @@ type Props = {
     roomTypes: { id: number; name: string; quantity: number }[];
     packages: { id: number; name: string; kind: string; room_type_id: number | null; price: number | null; unit: string }[];
     times: string[];
+    poolHours: [number, number];
     editing: { id: number; reference: string } | null;
     values: Record<string, string>;
 };
 type Found = { name: string; email: string | null; notes: string | null; upcoming: string[] } | null;
 
+const clock = (hour: number) => `${((hour + 11) % 12) + 1}:00 ${hour % 24 < 12 ? 'am' : 'pm'}`;
+
 /** New bookings, and changes to one already made. */
-export default function NewBooking({ types, roomTypes, packages, times, editing, values }: Props) {
+export default function NewBooking({ types, roomTypes, packages, times, poolHours: [open, close], editing, values }: Props) {
     const form = useForm({
-        type: types[0] ?? '', room_type_id: String(roomTypes[0]?.id ?? ''), package_id: '', rooms: '1', unit: '', date: '', end_date: '', time: '',
+        type: types[0] ?? '', room_type_id: String(roomTypes[0]?.id ?? ''), package_id: '', rooms: '1', unit: '', date: '', end_date: '', time: '', start_hour: '', hours: '1',
         guests: '2', children: '0', name: '', phone: '', email: '', notes: '', walk_in: false, reprice: true, ...values,
     });
     const [found, setFound] = useState<Found>(null);
@@ -67,8 +70,8 @@ export default function NewBooking({ types, roomTypes, packages, times, editing,
                             </Select>
                         </>
                     )}
-                    {(type === 'dayout' || type === 'wedding') && (
-                        <Select label="Package" required={type === 'dayout'} {...field('package_id')}>
+                    {(type === 'dayout' || type === 'pool' || type === 'wedding') && (
+                        <Select label="Package" required={type !== 'wedding'} {...field('package_id')}>
                             <option value="">Choose</option>
                             {packages.filter((p) => p.kind === type || (type === 'dayout' && p.kind === 'special')).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
                         </Select>
@@ -86,9 +89,19 @@ export default function NewBooking({ types, roomTypes, packages, times, editing,
                             )}
                         </>
                     )}
+                    {type === 'pool' && (
+                        <>
+                            <Select label="From" required {...field('start_hour')}>
+                                <option value="">Choose</option>
+                                {Array.from({ length: close - open }, (_, i) => open + i).map((h) => <option key={h} value={h}>{clock(h)}</option>)}
+                            </Select>
+                            <Input label="Hours" type="number" min={1} max={close - open} required {...field('hours')} />
+                            {!packages.some((p) => p.kind === 'pool') && <p className="text-sm font-semibold text-[#7a1f10] sm:col-span-2">No pool rate yet. The owner adds one under Manage packages.</p>}
+                        </>
+                    )}
                     {type === 'table' && <Select label="Time" required {...field('time')}><option value="">Choose</option>{times.map((t) => <option key={t}>{t}</option>)}</Select>}
                     <Input label={type === 'dayout' ? 'Adults' : 'Guests'} type="number" min={1} required {...field('guests')} />
-                    {(type === 'room' || type === 'dayout') && <Input label="Children" type="number" min={0} {...field('children')} />}
+                    {(type === 'room' || type === 'dayout' || type === 'pool') && <Input label="Children" type="number" min={0} {...field('children')} />}
                     <Input label="Mobile" type="tel" required onBlur={lookup} {...field('phone')} />
                     <Input label="Guest name" required {...field('name')} />
                     <Input label="Email (optional)" type="email" {...field('email')} />
@@ -105,7 +118,7 @@ export default function NewBooking({ types, roomTypes, packages, times, editing,
                             Update the price if nights, rooms, package or guest numbers change (untick to keep the agreed total)
                         </label>
                     )}
-                    {!editing && (type === 'room' || type === 'dayout') && form.data.date === today() && (
+                    {!editing && (type === 'room' || type === 'dayout' || type === 'pool') && form.data.date === today() && (
                         <label className="flex items-center gap-2 text-sm font-semibold sm:col-span-2">
                             <input type="checkbox" checked={form.data.walk_in} onChange={(e) => form.setData('walk_in', e.target.checked)} />
                             The guest is here now: check in straight away

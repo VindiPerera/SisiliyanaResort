@@ -101,11 +101,10 @@ test('receipts and invoices come as PDF and as a printer page', function () {
 
     $this->get("/admin/payments/$id/receipt")->assertOk()->assertSee(Payment::sole()->number())->assertSee('15,000')->assertSee('80mm', false);
 
-    // What goes to the printer is ESC/POS text that fits the paper and ends with a cut.
-    $receipts = $this->get("/admin/bookings/{$booking->id}/invoice")->viewData('receipts');
+    // Lines fit the paper, and the page prints through the browser.
+    $page = $this->get("/admin/bookings/{$booking->id}/invoice")->assertSee('window.print()', false)->assertDontSee('navigator.usb', false);
     foreach ([80 => 48, 58 => 32] as $width => $cols) {
-        expect(max(array_map('strlen', explode("\n", $receipts[$width]['text']))))->toBe($cols)
-            ->and(base64_decode($receipts[$width]['raw']))->toStartWith("\x1b@")->toEndWith("\x1dV\x41\x03")->toContain($receipts[$width]['text']);
+        expect(max(array_map('strlen', explode("\n", $page->viewData('receipts')[$width]))))->toBe($cols);
     }
     $this->get("/admin/bookings/{$booking->id}/invoice")->assertOk()->assertSee('Nimal Perera')->assertSee('20,000');
 });

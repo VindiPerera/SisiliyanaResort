@@ -7,7 +7,7 @@ import SiteLayout from '@/Layouts/SiteLayout';
 import { photo, price } from '@/lib/content';
 import type { Activity, Dayout } from '@/lib/content';
 
-export default function DayOut({ dayouts, activities }: { dayouts: Dayout[]; activities: Activity[] }) {
+export default function DayOut({ dayouts, poolPackages, activities }: { dayouts: Dayout[]; poolPackages: Dayout[]; activities: Activity[] }) {
     return (
         <SiteLayout>
             <Head title="Day-out packages" />
@@ -42,6 +42,19 @@ export default function DayOut({ dayouts, activities }: { dayouts: Dayout[]; act
                     </table>
                 </div>
             </Section>
+            )}
+            {poolPackages.length > 0 && (
+                <Section title="Pool by the hour">
+                    <div className="grid gap-6 md:grid-cols-3">
+                        {poolPackages.map((p) => (
+                            <PhotoCard key={p.id} image={p.photo} title={p.name} href={`/packages/${p.id}`}>
+                                <p className="text-muted-dark">{p.text}</p>
+                                <p className="font-extrabold">{price(p.price, p.unit)}</p>
+                                <CallAction label="Call to book the pool" />
+                            </PhotoCard>
+                        ))}
+                    </div>
+                </Section>
             )}
             <Section title="Things to do" intro="Ask which activities are included and which are extra.">
                 <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">

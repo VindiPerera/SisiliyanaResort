@@ -42,7 +42,7 @@ class Booking extends Model
 
     public function next(): array
     {
-        $arrives = in_array($this->type, ['room', 'dayout'], true);
+        $arrives = in_array($this->type, ['room', 'dayout', 'pool'], true);
         $started = $this->date->lte(today());
 
         return array_values(array_filter(self::NEXT[$this->status], fn ($to) => match (true) {
@@ -53,6 +53,21 @@ class Booking extends Model
             $to === 'checked_in' && $this->status === 'checked_out' => $arrives && ($this->end_date ?? $this->date)->gte(today()),
             default => true,
         }));
+    }
+
+    /** "2:00 pm to 4:00 pm" for a pool booking, otherwise the table time if there is one. */
+    public function timeLabel(): ?string
+    {
+        if ($this->start_hour === null) {
+            return $this->time;
+        }
+
+        return self::clock($this->start_hour).' to '.self::clock($this->start_hour + $this->hours);
+    }
+
+    public static function clock(int $hour): string
+    {
+        return (($hour + 11) % 12 + 1).':00 '.($hour % 24 < 12 ? 'am' : 'pm');
     }
 
     /** Room numbers held, as of the last night on record. */

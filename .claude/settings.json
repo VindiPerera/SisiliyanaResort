@@ -23,7 +23,12 @@
       "Bash(vendor/bin/pint --test app/Support/Receipt.php app/Http/Controllers/Admin/DocumentController.php tests/Feature/BillingTest.php)",
       "Bash(php /tmp/claude-1000/s/145380198829/scratchpad/show.php)",
       "Bash(ps -eo pid,ppid,lstart,cmd)",
-      "Bash(grep -oE \"SQLSTATE\\\\[[0-9A-Z]+\\\\][^\\\\\\\\]{0,160}\" /home/nushan/.claude/projects/-home-nushan-JaanNetwork-SisiliyanaResort/499cdd42-c8b3-44d8-978e-ff593e4dbe5e/tool-results/bwfozin52.txt)"
+      "Bash(grep -oE \"SQLSTATE\\\\[[0-9A-Z]+\\\\][^\\\\\\\\]{0,160}\" /home/nushan/.claude/projects/-home-nushan-JaanNetwork-SisiliyanaResort/499cdd42-c8b3-44d8-978e-ff593e4dbe5e/tool-results/bwfozin52.txt)",
+      "Bash(ps -eo pid,lstart,cmd)",
+      "Bash(ps -eo cmd)",
+      "Bash(DB_CONNECTION=mysql timeout 500 php artisan test --testsuite=Feature)",
+      "Bash(python3 -I /tmp/claude-1000/s/484263878810/scratchpad/sum.py)",
+      "Bash(DB_CONNECTION=mysql timeout 300 php artisan test --testsuite=Concurrency)"
     ],
     "additionalDirectories": [
       "/home/nushan/JaanNetwork/SisiliyanaResort/public/images/uploads"

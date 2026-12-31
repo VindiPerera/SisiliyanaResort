@@ -36,6 +36,7 @@ class BookingController extends Controller
                 'Room arrivals today' => $query()->where('type', 'room')->whereDate('date', $today)->whereIn('status', ['pending', 'confirmed'])->count(),
                 'Departures today' => $query()->where('type', 'room')->whereDate('end_date', $today)->where('status', 'checked_in')->count(),
                 'Day-out guests today' => (int) $query()->where('type', 'dayout')->whereDate('date', $today)->whereIn('status', Booking::ACTIVE)->sum('guests'),
+                'Pool bookings today' => $query()->where('type', 'pool')->whereDate('date', $today)->whereIn('status', Booking::ACTIVE)->count(),
                 'Upcoming weddings' => $query()->where('type', 'wedding')->whereDate('date', '>=', $today)->where('status', 'confirmed')->count(),
             ],
             'lists' => collect([
@@ -81,7 +82,7 @@ class BookingController extends Controller
         abort_unless($request->user()->role->canChange($booking->type) && in_array($booking->status, Booking::EDITABLE, true), 403);
 
         return $this->form($request, $booking, [
-            ...$booking->only('type', 'room_type_id', 'package_id', 'rooms', 'time', 'guests', 'children', 'name', 'phone', 'email', 'notes', 'status'),
+            ...$booking->only('type', 'room_type_id', 'package_id', 'rooms', 'time', 'start_hour', 'hours', 'guests', 'children', 'name', 'phone', 'email', 'notes', 'status'),
             'date' => $booking->date->toDateString(),
             'end_date' => $booking->end_date?->toDateString(),
         ]);
@@ -94,6 +95,7 @@ class BookingController extends Controller
             'roomTypes' => RoomType::orderBy('id')->get(['id', 'name', 'quantity']),
             'packages' => Package::orderBy('id')->get(['id', 'name', 'kind', 'room_type_id', 'price', 'unit']),
             'times' => config('booking.table_times'),
+            'poolHours' => [config('booking.pool_open'), config('booking.pool_close')],
             'editing' => $booking?->only('id', 'reference'),
             'values' => (object) array_map(fn ($v) => $v === null ? '' : (string) $v, $values),
         ]);
@@ -102,10 +104,10 @@ class BookingController extends Controller
     /** Phone and walk-in bookings, so online availability stays true. */
     public function store(Request $request, CreateBooking $create, ChangeStatus $change): RedirectResponse
     {
-        $type = $request->validate(['type' => ['required', 'in:room,dayout,wedding,table']])['type'];
+        $type = $request->validate(['type' => ['required', 'in:room,dayout,pool,wedding,table']])['type'];
         abort_unless($request->user()->role->canChange($type), 403);
         $data = self::typed($request->validate(self::rules($type))) + ['source' => 'staff'];
-        $walkIn = $request->boolean('walk_in') && in_array($type, ['room', 'dayout'], true) && $data['date'] === today()->toDateString();
+        $walkIn = $request->boolean('walk_in') && in_array($type, ['room', 'dayout', 'pool'], true) && $data['date'] === today()->toDateString();
 
         $booking = DB::transaction(function () use ($create, $change, $type, $data, $walkIn) {
             $booking = $create->{$type}($data);
@@ -238,7 +240,8 @@ class BookingController extends Controller
     public static function row(Booking $b): array
     {
         return [
-            ...$b->only('id', 'reference', 'type', 'status', 'name', 'phone', 'guests', 'total', 'time'),
+            ...$b->only('id', 'reference', 'type', 'status', 'name', 'phone', 'guests', 'total'),
+            'time' => $b->timeLabel(),
             'date' => $b->date->toDateString(),
             'end_date' => $b->end_date?->toDateString(),
             'item' => $b->roomType?->name ?? $b->package?->name,
@@ -289,6 +292,12 @@ class BookingController extends Controller
             ],
             'dayout' => [
                 'package_id' => ['required', 'integer', 'exists:packages,id'],
+                'children' => ['nullable', 'integer', 'between:0,100'],
+            ],
+            'pool' => [
+                'package_id' => ['required', 'integer', 'exists:packages,id'],
+                'start_hour' => ['required', 'integer', 'between:0,23'],
+                'hours' => ['required', 'integer', 'between:1,24'],
                 'children' => ['nullable', 'integer', 'between:0,100'],
             ],
             'wedding' => ['package_id' => ['nullable', 'integer', 'exists:packages,id']],

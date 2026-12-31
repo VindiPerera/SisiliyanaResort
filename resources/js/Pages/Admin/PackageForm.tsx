@@ -39,21 +39,23 @@ export default function PackageForm({ item, rooms }: { item: Item | null; rooms:
             <Panel>
                 <form onSubmit={submit} className="grid grid-cols-1 max-w-3xl gap-4 sm:grid-cols-2">
                     <div className="sm:col-span-2"><FormError errors={form.errors} /></div>
-                    <Select label="Package type" value={kind} error={form.errors.kind} onChange={(e) => form.setData({ ...form.data, kind: e.target.value, unit: e.target.value === 'room' ? 'per night' : 'per person' })}>
+                    <Select label="Package type" value={kind} error={form.errors.kind} onChange={(e) => form.setData({ ...form.data, kind: e.target.value, unit: e.target.value === 'room' ? 'per night' : e.target.value === 'pool' ? 'per hour' : 'per person' })}>
                         <option value="room">Room package</option>
                         <option value="dayout">Day-out</option>
+                        <option value="pool">Pool by the hour</option>
                         <option value="wedding">Wedding hall</option>
                         <option value="special">Special (Children’s Day, New Year…)</option>
                     </Select>
                     <Input label="Name" required {...field('name')} />
                     <div className="sm:col-span-2"><Input label="Short description" required {...field('text')} /></div>
                     <Input label="Price (LKR, empty = Call for rates)" type="number" min={1} {...field('price')} />
-                    <Select label="Price is" {...field('unit')}>{(kind === 'room' ? ['per night', 'per stay'] : ['per person', 'per adult', 'per couple', 'per plate']).map((u) => <option key={u}>{u}</option>)}</Select>
+                    <Select label="Price is" {...field('unit')}>{(kind === 'room' ? ['per night', 'per stay'] : kind === 'pool' ? ['per hour', 'per person per hour'] : ['per person', 'per adult', 'per couple', 'per plate']).map((u) => <option key={u}>{u}</option>)}</Select>
                     {kind === 'room' && <>
                         <Select label="Room" required {...field('room_type_id')}>{rooms.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</Select>
                         <Input label="Fewest nights" type="number" min={1} {...field('min_nights')} />
                         <Input label="Most guests per room" type="number" min={1} {...field('max_guests')} />
                     </>}
+                    {kind === 'pool' && <Input label="Most people at one time" type="number" min={1} {...field('capacity')} />}
                     {(kind === 'dayout' || kind === 'special') && <><Input label="Time" placeholder="9 am to 5 pm" {...field('hours')} /><Input label="Most guests per day" type="number" min={0} {...field('capacity')} /></>}
                     {kind === 'special' && <Input label="Date (hidden from the website after this day)" type="date" {...field('event_date')} />}
                     <Input label="Offered from (optional)" type="date" {...field('valid_from')} />

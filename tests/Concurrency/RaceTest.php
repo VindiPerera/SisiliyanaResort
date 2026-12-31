@@ -76,3 +76,11 @@ test('a date change and a new booking cannot both take the last room', function 
 
     expect(race(['move', ['id' => $existing->id, 'details' => $data]], ['room', $data]))->toBe(['booked', 'refused']);
 });
+
+test('two desks cannot both hire the pool for the same hour', function () {
+    $rate = Package::create(['kind' => 'pool', 'name' => 'Private', 'text' => 'x', 'unit' => 'per hour', 'price' => 100]);
+    $data = ['package_id' => $rate->id, 'date' => '2030-05-01', 'start_hour' => 10, 'hours' => 2, 'guests' => 2, 'name' => 'Racer', 'phone' => '0771234567'];
+
+    expect(race(['pool', $data], ['pool', $data]))->toBe(['booked', 'refused'])
+        ->and(Booking::count())->toBe(1);
+});

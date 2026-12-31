@@ -4,14 +4,11 @@ namespace App\Support;
 
 use Illuminate\Support\Str;
 
-/**
- * A receipt laid out in the printer's own characters: the same lines are shown on screen
- * and sent to the printer as ESC/POS, so the printer draws them with its built-in font.
- */
+/** A receipt laid out in fixed-width lines, as shown on screen and printed from the browser. */
 class Receipt
 {
-    /** Characters per line and printable dots for each roll width, in the printer's Font A. */
-    public const PAPERS = [80 => ['cols' => 48, 'dots' => 576], 58 => ['cols' => 32, 'dots' => 384]];
+    /** Characters per line for each roll width. */
+    public const PAPERS = [80 => 48, 58 => 32];
 
     /** @return string[] */
     public static function lines(array $data, int $cols): array
@@ -94,62 +91,7 @@ class Receipt
         return $out;
     }
 
-    /** The bytes to send to the printer: logo, text, the document number as a barcode, then cut. */
-    public static function escpos(array $data, int $width): string
-    {
-        ['cols' => $cols, 'dots' => $dots] = self::PAPERS[$width];
-
-        return "\x1b@" // reset
-            ."\x1bt\x00"
-            .self::logo(public_path('images/logo.png'), 240)
-            ."\x1ba\x00".implode("\n", self::lines($data, $cols))."\n"
-            .self::barcode($data['number'], $dots)
-            ."\x1dV\x41\x03"; // feed to the cutter and cut
-    }
-
-    /** Code 128, drawn by the printer. Left out if it would not fit across the paper. */
-    private static function barcode(string $value, int $dots): string
-    {
-        $value = self::ascii($value);
-        if ((11 * (strlen($value) + 2) + 13) * 2 > $dots) {
-            return '';
-        }
-        $data = '{B'.str_replace('{', '{{', $value);
-
-        return "\x1ba\x01\x1dh\x46\x1dw\x02\x1dH\x00\x1dk\x49".chr(strlen($data)).$data."\n";
-    }
-
-    /** The logo is gold on black: its bright parts are printed, so the paper stays white around them. */
-    private static function logo(string $path, int $size): string
-    {
-        if (! function_exists('imagecreatefrompng') || ! is_file($path)) {
-            return '';
-        }
-
-        $source = imagecreatefrompng($path);
-        $height = (int) round($size * imagesy($source) / imagesx($source));
-        $image = imagecreatetruecolor($size, $height); // starts black, so transparency stays unprinted
-        imagecopyresampled($image, $source, 0, 0, 0, 0, $size, $height, imagesx($source), imagesy($source));
-
-        $raster = '';
-        for ($y = 0; $y < $height; $y++) {
-            for ($x = 0; $x < $size; $x += 8) {
-                $byte = 0;
-                for ($bit = 0; $bit < 8 && $x + $bit < $size; $bit++) {
-                    $rgb = imagecolorat($image, $x + $bit, $y);
-                    $light = 0.299 * ($rgb >> 16 & 255) + 0.587 * ($rgb >> 8 & 255) + 0.114 * ($rgb & 255);
-                    if ($light > 80) {
-                        $byte |= 0x80 >> $bit;
-                    }
-                }
-                $raster .= chr($byte);
-            }
-        }
-
-        return "\x1ba\x01\x1dv0\x00".pack('vv', intdiv($size + 7, 8), $height).$raster."\n";
-    }
-
-    /** The printer's font has no Unicode. Anything it cannot draw prints as "?" rather than vanishing. */
+    /** One byte a character, so the columns line up. What has no plain spelling shows as "?". */
     private static function ascii(string $text): string
     {
         $text = strtr($text, ['·' => '-', '—' => '-', '–' => '-']);

@@ -12,6 +12,7 @@ const modules = [
     ['/admin/housekeeping', 'Housekeeping'],
     ['/admin/bookings?type=room', 'Rooms'],
     ['/admin/bookings?type=dayout', 'Day-outs'],
+    ['/admin/bookings?type=pool', 'Pool'],
     ['/admin/bookings?type=wedding', 'Weddings'],
     ['/admin/bookings?type=table', 'Tables'],
     ['/admin/billing', 'Billing'],

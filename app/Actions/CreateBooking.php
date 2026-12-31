@@ -61,6 +61,29 @@ class CreateBooking
         }, attempts: 3);
     }
 
+    /**
+     * The pool by the hour. A "per hour" rate hires the whole pool; "per person per hour" shares it.
+     */
+    public function pool(array $data, ?Booking $existing = null, bool $reprice = true): Booking
+    {
+        // The day's row is the lock for day-outs and the pool alike.
+        DB::table('dayout_days')->insertOrIgnore(['date' => $data['date']]);
+
+        return DB::transaction(function () use ($data, $existing, $reprice) {
+            $existing = self::lock($existing);
+            DB::table('dayout_days')->where('date', $data['date'])->lockForUpdate()->first();
+
+            $package = Package::where('kind', 'pool')->findOrFail($data['package_id']);
+            $this->requirePool($package, $data, $existing);
+
+            $people = $data['guests'] + ($data['children'] ?? 0);
+            $total = $package->price === null ? null
+                : $package->price * $data['hours'] * ($package->unit === 'per hour' ? 1 : $people);
+
+            return $this->save('pool', $data, $total, $existing, $reprice);
+        }, attempts: 3);
+    }
+
     /** A request only. The date is taken when staff confirm it (see ChangeStatus). */
     public function wedding(array $data, ?Booking $existing = null, bool $reprice = true): Booking
     {
@@ -96,6 +119,9 @@ class CreateBooking
         } elseif ($booking->type === 'dayout') {
             DB::table('dayout_days')->where('date', $booking->date->toDateString())->lockForUpdate()->first();
             $this->requirePlaces($booking->package, $booking->date->toDateString(), $booking->guests + $booking->children, $booking);
+        } elseif ($booking->type === 'pool') {
+            DB::table('dayout_days')->where('date', $booking->date->toDateString())->lockForUpdate()->first();
+            $this->requirePool($booking->package, ['date' => $booking->date->toDateString()] + $booking->only('start_hour', 'hours', 'guests', 'children'), $booking);
         }
     }
 
@@ -171,6 +197,35 @@ class CreateBooking
         }
     }
 
+    private function requirePool(Package $package, array $data, ?Booking $except): void
+    {
+        $start = (int) $data['start_hour'];
+        $end = $start + $data['hours'];
+        $people = $data['guests'] + ($data['children'] ?? 0);
+        $limit = min(config('booking.pool_capacity'), $package->capacity ?? PHP_INT_MAX);
+
+        if ($start < config('booking.pool_open') || $end > config('booking.pool_close')) {
+            self::fail('hours', 'The pool is open '.Booking::clock(config('booking.pool_open')).' to '.Booking::clock(config('booking.pool_close')).'.');
+        }
+
+        $others = Booking::where('type', 'pool')->whereDate('date', $data['date'])->whereIn('status', Booking::ACTIVE)
+            ->where('start_hour', '<', $end)->whereRaw('start_hour + hours > ?', [$start])
+            ->when($except, fn ($q) => $q->whereKeyNot($except->id))->lockForUpdate()->get();
+
+        if ($others->isNotEmpty() && ($package->unit === 'per hour' || $others->contains(fn (Booking $b) => $b->package->unit === 'per hour'))) {
+            self::fail('start_hour', 'The pool is already booked: '.$others->map->timeLabel()->join(', ').'.');
+        }
+
+        // Counted hour by hour, so bookings that do not meet each other are not added together.
+        for ($hour = $start; $hour < $end; $hour++) {
+            $there = $others->filter(fn (Booking $b) => $b->start_hour <= $hour && $b->start_hour + $b->hours > $hour)->sum(fn (Booking $b) => $b->guests + $b->children);
+
+            if ($there + $people > $limit) {
+                self::fail('guests', $limit > $there ? 'Only '.($limit - $there).' places left at '.Booking::clock($hour).'.' : 'The pool is full at '.Booking::clock($hour).'.');
+            }
+        }
+    }
+
     private static function roomPackage(RoomType $type, array $data, int $nights): Package
     {
         $package = Package::where('kind', 'room')->where('room_type_id', $type->id)->find($data['package_id'])
@@ -227,6 +282,7 @@ class CreateBooking
         return $after->isDirty(match ($type) {
             'room' => ['room_type_id', 'package_id', 'rooms'],
             'dayout' => ['package_id', 'guests', 'children'],
+            'pool' => ['package_id', 'guests', 'children', 'hours'],
             'wedding' => ['package_id', 'guests'],
             default => [],
         }) || $nights($after) !== $nights($booking);

@@ -2,7 +2,7 @@ import { router } from '@inertiajs/react';
 
 export type Row = { id: number; reference: string; type: string; status: string; name: string; phone: string; guests: number; total: number | null; time: string | null; date: string; end_date: string | null; item: string | null };
 
-export const typeLabels: Record<string, string> = { room: 'Room', dayout: 'Day-out', wedding: 'Wedding', table: 'Table' };
+export const typeLabels: Record<string, string> = { room: 'Room', dayout: 'Day-out', pool: 'Pool', wedding: 'Wedding', table: 'Table' };
 
 /** For billing, where an empty figure is a dash and a discount is negative. */
 export const lkr = (amount: number | null) => (amount === null ? '—' : `LKR ${amount.toLocaleString('en-LK')}`);

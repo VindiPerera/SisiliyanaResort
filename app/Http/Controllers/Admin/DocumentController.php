@@ -10,7 +10,7 @@ use Dompdf\Dompdf;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
-/** Receipts and invoices: a PDF to send to the guest, or text for the receipt printer. */
+/** Receipts and invoices: a PDF to send to the guest, or a narrow page to print from the browser. */
 class DocumentController extends Controller
 {
     public function receiptPdf(Request $request, Payment $payment): Response
@@ -97,9 +97,10 @@ class DocumentController extends Controller
     private static function describe(Booking $booking): string
     {
         $item = $booking->package?->name ?? $booking->roomType?->name;
-        $when = $booking->date->format('j M Y').($booking->end_date ? ' to '.$booking->end_date->format('j M Y') : '');
+        $when = $booking->date->format('j M Y').($booking->end_date ? ' to '.$booking->end_date->format('j M Y') : '')
+            .($booking->start_hour === null ? '' : ', '.$booking->timeLabel());
 
-        return implode(' · ', array_filter([['room' => 'Room', 'dayout' => 'Day-out', 'wedding' => 'Wedding', 'table' => 'Table'][$booking->type], $item, $booking->rooms > 1 ? "{$booking->rooms} rooms" : null, $when]));
+        return implode(' · ', array_filter([['room' => 'Room', 'dayout' => 'Day-out', 'pool' => 'Pool', 'wedding' => 'Wedding', 'table' => 'Table'][$booking->type], $item, $booking->rooms > 1 ? "{$booking->rooms} rooms" : null, $when]));
     }
 
     private function allow(Request $request, Booking $booking): void
@@ -122,11 +123,8 @@ class DocumentController extends Controller
     {
         $data += ['resort' => config('resort'), 'description' => self::describe($data['booking'])];
         $receipts = [];
-        foreach (Receipt::PAPERS as $width => $paper) {
-            $receipts[$width] = [
-                'text' => implode("\n", Receipt::lines($data, $paper['cols'])),
-                'raw' => base64_encode(Receipt::escpos($data, $width)),
-            ];
+        foreach (Receipt::PAPERS as $width => $cols) {
+            $receipts[$width] = implode("\n", Receipt::lines($data, $cols));
         }
 
         return response()->view('documents.thermal', ['number' => $data['number'], 'receipts' => $receipts, 'width' => config('billing.receipt_width')]);

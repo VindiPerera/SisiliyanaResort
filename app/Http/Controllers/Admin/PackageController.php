@@ -86,7 +86,7 @@ class PackageController extends Controller
     private function data(Request $request): array
     {
         $data = $request->validate([
-            'kind' => ['required', 'in:room,dayout,wedding,special'],
+            'kind' => ['required', 'in:room,dayout,pool,wedding,special'],
             'room_type_id' => ['nullable', 'required_if:kind,room', 'integer', 'exists:room_types,id'],
             'description' => ['nullable', 'string', 'max:5000'],
             'terms' => ['nullable', 'string', 'max:3000'],
@@ -99,7 +99,11 @@ class PackageController extends Controller
             'name' => ['required', 'string', 'max:80'],
             'text' => ['required', 'string', 'max:255'],
             'price' => ['nullable', 'integer', 'between:1,10000000'],
-            'unit' => ['required', 'in:'.($request->input('kind') === 'room' ? 'per night,per stay' : 'per person,per adult,per couple,per plate')],
+            'unit' => ['required', 'in:'.match ($request->input('kind')) {
+                'room' => 'per night,per stay',
+                'pool' => 'per hour,per person per hour',
+                default => 'per person,per adult,per couple,per plate',
+            }],
             'hours' => ['nullable', 'string', 'max:60'],
             'capacity' => ['nullable', 'integer', 'between:0,1000'],
             'event_date' => ['nullable', 'date_format:Y-m-d'],

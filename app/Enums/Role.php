@@ -15,10 +15,10 @@ enum Role: string
     public function bookingTypes(): array
     {
         return match ($this) {
-            self::Owner, self::Accounts => ['room', 'dayout', 'wedding', 'table'],
-            self::FrontOffice => ['room'],
+            self::Owner, self::Accounts => ['room', 'dayout', 'pool', 'wedding', 'table'],
+            self::FrontOffice => ['room', 'pool'],
             self::Restaurant => ['table'],
-            self::Events => ['dayout', 'wedding'],
+            self::Events => ['dayout', 'pool', 'wedding'],
             self::Housekeeping => [],
         };
     }

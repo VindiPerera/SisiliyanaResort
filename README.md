@@ -57,6 +57,7 @@ npm run build
 ## Day-to-day operations
 
 - **Changes:** open a booking to change its dates, room or numbers, extend or shorten a stay, move rooms, or undo a wrong cancellation, check-in or check-out. Availability is checked each time, and the booking's History shows who did what.
+- **Pool:** booked by the hour. Add rates under Manage packages: *per hour* hires the whole pool, *per person per hour* shares it. Opening hours and capacity are in `config/booking.php`.
 - **Room calendar:** 14 days per screen. Click a free night to book it; block a room for repairs.
 - **Housekeeping:** check-out and room moves mark a room for cleaning.
 - **Customers:** one record per mobile number. ID numbers are encrypted with `APP_KEY`, so back that key up; without it they cannot be read.

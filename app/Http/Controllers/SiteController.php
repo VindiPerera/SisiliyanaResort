@@ -20,6 +20,7 @@ class SiteController extends Controller
             $props[$key] = match ($key) {
                 'rooms' => RoomType::where('is_published', true)->orderBy('id')->get(),
                 'roomPackages' => self::packages('room'),
+                'poolPackages' => self::packages('pool'),
                 'dayouts' => self::packages('dayout'),
                 'weddings' => self::packages('wedding'),
                 'specials' => self::packages('special'),
@@ -55,7 +56,7 @@ class SiteController extends Controller
 
     public function dayOut(): Response
     {
-        return $this->page('DayOut', ['dayouts', 'activities']);
+        return $this->page('DayOut', ['dayouts', 'poolPackages', 'activities']);
     }
 
     public function wedding(): Response
