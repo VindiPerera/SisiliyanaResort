@@ -14,6 +14,10 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'resort' => fn () => config('resort'),
+            'staff' => fn () => $request->user() ? [
+                'name' => $request->user()->name,
+                'prices' => $request->user()->role->managesPrices(),
+            ] : null,
             'flash' => fn () => ['success' => $request->hasSession() ? $request->session()->get('success') : null],
         ];
     }

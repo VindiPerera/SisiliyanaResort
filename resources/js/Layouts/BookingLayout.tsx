@@ -2,11 +2,11 @@ import type { ReactNode } from 'react';
 import { Stepper } from '@/Components/ui/Stepper';
 import SiteLayout from './SiteLayout';
 
-const steps = ['Search', 'Room', 'Extras', 'Payment', 'Done'];
+const roomSteps = ['Search', 'Room', 'Details', 'Done'];
 
-type Props = { step: number; title: string; intro?: string; summary?: ReactNode; children: ReactNode };
+type Props = { steps?: string[]; step: number; title: string; intro?: string; summary?: ReactNode; children: ReactNode };
 
-export default function BookingLayout({ step, title, intro, summary, children }: Props) {
+export default function BookingLayout({ steps = roomSteps, step, title, intro, summary, children }: Props) {
     return (
         <SiteLayout>
             <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 pt-10 pb-20">

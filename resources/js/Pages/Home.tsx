@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { CallAction, PhotoCard } from '@/Components/site/Cards';
@@ -12,20 +12,25 @@ import { Input, Select } from '@/Components/ui/Field';
 import SiteLayout from '@/Layouts/SiteLayout';
 import { photo, price } from '@/lib/content';
 import type { Dayout } from '@/lib/content';
-import { track } from '@/lib/trackClicks';
+import { today } from '@/lib/bookings';
 import { useResort } from '@/lib/useResort';
-import { openWhatsApp } from '@/lib/whatsapp';
 
 function QuickCheck() {
-    const resort = useResort();
     const [want, setWant] = useState('Book a room');
     const [date, setDate] = useState('');
     const [guests, setGuests] = useState('2');
 
     const submit = (e: FormEvent) => {
         e.preventDefault();
-        track('whatsapp');
-        openWhatsApp(resort.whatsapp, [`I want to: ${want}`, `Date: ${date}`, `Guests: ${guests}`]);
+
+        if (want === 'Book a room') {
+            const next = new Date(date);
+            next.setDate(next.getDate() + 1);
+            router.get('/book', { check_in: date, check_out: next.toISOString().slice(0, 10), guests, rooms: '1' });
+        } else {
+            const kind = { 'Visit for a day-out': 'day-out', 'Reserve a table': 'table', 'Plan a wedding': 'wedding' }[want];
+            router.get(`/book/${kind}`, { date, guests });
+        }
     };
 
     return (
@@ -33,9 +38,9 @@ function QuickCheck() {
             <Select label="I want to" value={want} onChange={(e) => setWant(e.target.value)}>
                 {['Book a room', 'Visit for a day-out', 'Reserve a table', 'Plan a wedding'].map((o) => <option key={o}>{o}</option>)}
             </Select>
-            <Input label="Date" type="date" required value={date} onChange={(e) => setDate(e.target.value)} />
+            <Input label="Date" type="date" required min={today()} value={date} onChange={(e) => setDate(e.target.value)} />
             <Input label="Guests" type="number" min={1} required value={guests} onChange={(e) => setGuests(e.target.value)} />
-            <Button type="submit" variant="dark" className="h-12 rounded-control!">Ask on WhatsApp</Button>
+            <Button type="submit" variant="dark" className="h-12 rounded-control!">Check availability</Button>
         </form>
     );
 }

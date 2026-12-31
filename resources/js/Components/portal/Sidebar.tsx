@@ -1,26 +1,23 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { cn } from '@/lib/cn';
 
-export const modules = [
+type Staff = { name: string; prices: boolean } | null;
+
+const modules = [
     ['/admin', 'Dashboard'],
-    ['/admin/calendar', 'Room calendar'],
-    ['/admin/reservations', 'Reservations'],
-    ['/admin/check-in', 'Check-in'],
-    ['/admin/restaurant/tables', 'Restaurant'],
-    ['/admin/day-outs/packages', 'Day-outs'],
-    ['/admin/hall', 'Wedding hall'],
-    ['/admin/guests', 'Guests'],
-    ['/admin/housekeeping', 'Housekeeping'],
-    ['/admin/billing', 'Billing'],
-    ['/admin/reports', 'Reports'],
-    ['/admin/content', 'Website'],
-    ['/admin/settings/users', 'Settings'],
+    ['/admin/bookings', 'All bookings'],
+    ['/admin/bookings?type=room', 'Rooms'],
+    ['/admin/bookings?type=dayout', 'Day-outs'],
+    ['/admin/bookings?type=wedding', 'Weddings'],
+    ['/admin/bookings?type=table', 'Tables'],
+    ['/admin/catalog', 'Prices and rooms'],
 ] as const;
 
-/** `current` overrides URL matching, for previews. Role filtering arrives with staff login in Phase 3. */
+/** `current` overrides URL matching, for previews. */
 export function Sidebar({ current }: { current?: string }) {
-    const { url } = usePage();
-    const path = current ?? url.split('?')[0];
+    const { url, props } = usePage<{ staff: Staff }>();
+    const path = current ?? url;
+    const type = path.match(/[?&]type=(\w+)/)?.[1];
 
     return (
         <aside className="flex flex-col gap-1 bg-night px-3.5 py-5 md:w-58 md:shrink-0">
@@ -29,8 +26,9 @@ export function Sidebar({ current }: { current?: string }) {
                 <b className="font-display text-2xl text-gold-light">Sisiliyana</b>
             </div>
             <nav aria-label="Portal" className="flex flex-wrap gap-1 md:flex-col">
-                {modules.map(([href, label]) => {
-                    const active = href === '/admin' ? path === href : path.startsWith(href);
+                {modules.filter(([href]) => href !== '/admin/catalog' || props.staff?.prices !== false).map(([href, label]) => {
+                    const [base, query] = href.split('?');
+                    const active = base === '/admin' ? path === base : path.startsWith(base) && query?.split('=')[1] === type;
 
                     return (
                         <Link key={href} href={href} aria-current={active ? 'page' : undefined} className={cn('rounded-control px-3.5 py-3 text-sm font-semibold', active ? 'bg-gold text-ink' : 'text-[#e8dfc8] hover:bg-surface')}>
@@ -39,6 +37,12 @@ export function Sidebar({ current }: { current?: string }) {
                     );
                 })}
             </nav>
+            {props.staff && (
+                <div className="mt-4 border-t border-line px-3.5 pt-4 text-sm text-[#e8dfc8]">
+                    {props.staff.name}
+                    <button type="button" onClick={() => router.post('/admin/logout')} className="block cursor-pointer py-2 font-extrabold text-gold-light">Sign out</button>
+                </div>
+            )}
         </aside>
     );
 }

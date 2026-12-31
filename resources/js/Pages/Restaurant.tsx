@@ -1,15 +1,17 @@
 import { Head } from '@inertiajs/react';
 import { useState } from 'react';
 import { ClosingBand } from '@/Components/site/ClosingBand';
-import { EnquiryForm } from '@/Components/site/EnquiryForm';
 import { PageHero } from '@/Components/site/PageHero';
 import { Section } from '@/Components/site/Section';
+import { ButtonLink } from '@/Components/ui/Button';
 import { Pills } from '@/Components/ui/Pills';
 import SiteLayout from '@/Layouts/SiteLayout';
 import { photo, price } from '@/lib/content';
 import type { Dish } from '@/lib/content';
+import { useResort } from '@/lib/useResort';
 
 export default function Restaurant({ menu }: { menu: Record<string, Dish[]> }) {
+    const resort = useResort();
     const [category, setCategory] = useState(Object.keys(menu)[0]);
 
     return (
@@ -30,12 +32,11 @@ export default function Restaurant({ menu }: { menu: Record<string, Dish[]> }) {
             <Section title="Reserve a table">
                 <div className="grid gap-8 lg:grid-cols-2">
                     <img src={photo('buffet')} alt="Buffet line" loading="lazy" className="h-full max-h-[26rem] w-full rounded-3xl object-cover" />
-                    <EnquiryForm subject="Table reservation" fields={[
-                        { name: 'name', label: 'Your name', required: true },
-                        { name: 'date', label: 'Date', type: 'date', required: true },
-                        { name: 'time', label: 'Time', options: ['12:00 pm', '1:00 pm', '7:00 pm', '8:00 pm', '9:00 pm'], required: true },
-                        { name: 'party', label: 'Party size', type: 'number', required: true },
-                    ]} />
+                    <div className="flex flex-col justify-center gap-3">
+                        <p className="text-muted-dark">Tell us the date, time and party size. We confirm by phone.</p>
+                        <ButtonLink href={resort.tel}>Call {resort.phone}</ButtonLink>
+                        <ButtonLink href="/book/table" variant="outline">Request a table online</ButtonLink>
+                    </div>
                 </div>
             </Section>
             <ClosingBand title="Hosting a gathering?" text="Ask about set menus for groups." />

@@ -20,12 +20,21 @@ First time on a new machine:
 C:\xampp\mysql\bin\mysql_install_db.exe --datadir="$env:LOCALAPPDATA\sisiliyana-db" --port=3307
 # start the database, then create `sisiliyana` and `sisiliyana_test`
 composer install; npm install
-Copy-Item .env.example .env; php artisan key:generate; php artisan migrate
+Copy-Item .env.example .env; php artisan key:generate; php artisan migrate --seed
 ```
 
-## Adding prices and changing text
+## Staff panel
 
-Edit `config/content.php`. Replace `'price' => null` with a number such as `'price' => 12500`, then run `php artisan config:clear`.
+```powershell
+php artisan migrate
+php artisan db:seed            # loads rooms and packages; safe to repeat
+php artisan staff:create       # asks for name, email, role and password
+```
+
+Sign in at `/admin/login`. Owners set prices and room counts under **Prices and rooms**.
+Every room type starts with **1 room** until the real count is entered.
+
+Menu, offers, gallery and FAQ text are still in `config/content.php` (run `php artisan config:clear` after editing).
 
 ## Checks
 

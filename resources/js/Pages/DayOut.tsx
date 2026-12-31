@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import { CallAction, PhotoCard } from '@/Components/site/Cards';
 import { ClosingBand } from '@/Components/site/ClosingBand';
 import { PageHero } from '@/Components/site/PageHero';
@@ -19,6 +19,7 @@ export default function DayOut({ dayouts, activities }: { dayouts: Dayout[]; act
                             <p className="text-muted-dark">{d.hours} · {d.text}</p>
                             <p className="font-extrabold">{price(d.price, d.unit)}</p>
                             <CallAction label="Call to book" />
+                            <Link href={`/book/day-out?package=${d.id}`} className="text-center text-sm font-extrabold text-gold-light">Book online →</Link>
                         </PhotoCard>
                     ))}
                 </div>

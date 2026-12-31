@@ -3,7 +3,10 @@
 use App\Models\ContactClick;
 use Inertia\Testing\AssertableInertia as Page;
 
-beforeEach(fn () => $this->withoutVite());
+beforeEach(function () {
+    $this->withoutVite();
+    $this->seed();
+});
 
 test('every public page renders', function (string $url, string $component) {
     $this->get($url)->assertOk()->assertInertia(fn (Page $page) => $page->component($component));

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Package;
+use App\Models\RoomType;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -13,7 +15,13 @@ class SiteController extends Controller
         $props = [];
 
         foreach ($keys as $key) {
-            $props[$key] = config("content.$key");
+            // Rooms and packages are edited in the portal, so they come from the database.
+            $props[$key] = match ($key) {
+                'rooms' => RoomType::orderBy('id')->get(),
+                'dayouts' => Package::where('kind', 'dayout')->orderBy('id')->get(),
+                'weddings' => Package::where('kind', 'wedding')->orderBy('id')->get(),
+                default => config("content.$key"),
+            };
         }
 
         return Inertia::render($component, $props + $extra);
@@ -31,9 +39,7 @@ class SiteController extends Controller
 
     public function room(string $slug): Response
     {
-        $room = collect(config('content.rooms'))->firstWhere('slug', $slug);
-
-        abort_unless($room !== null, 404);
+        $room = RoomType::where('slug', $slug)->firstOrFail();
 
         return $this->page('RoomDetail', ['rooms'], ['room' => $room]);
     }

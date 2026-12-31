@@ -1,13 +1,13 @@
 <?php
 
 /*
- * Website content. To publish a price, replace null with a number in rupees,
- * for example 'price' => 12500. While null, the site shows "Call for rates".
- * Then run: php artisan config:clear
+ * Website content.
+ *
+ * rooms, dayouts and weddings are only the STARTING data loaded by `php artisan db:seed`.
+ * After that, change prices and counts in the staff panel (/admin/catalog), not here.
  *
  * Rooms, facilities and house rules: taken from the resort's HotelsHippo listing.
  * Menu dishes, day-out, wedding and offer details: design samples, confirm before launch.
- * This file moves into the database when the staff portal is built.
  */
 
 $bath = ['Private bathroom', 'Free toiletries', 'Bathrobe', 'Towels'];

@@ -1,12 +1,15 @@
 import { Head, Link } from '@inertiajs/react';
 import { RoomCard } from '@/Components/site/Cards';
-import { EnquiryForm } from '@/Components/site/EnquiryForm';
+import { ButtonLink } from '@/Components/ui/Button';
 import { Section } from '@/Components/site/Section';
 import SiteLayout from '@/Layouts/SiteLayout';
 import { price, roomPhoto } from '@/lib/content';
 import type { Room } from '@/lib/content';
+import { useResort } from '@/lib/useResort';
 
 export default function RoomDetail({ room, rooms }: { room: Room; rooms: Room[] }) {
+    const resort = useResort();
+
     return (
         <SiteLayout>
             <Head title={room.name}><meta name="description" content={room.summary} /></Head>
@@ -25,12 +28,10 @@ export default function RoomDetail({ room, rooms }: { room: Room; rooms: Room[] 
                     </div>
                     <div className="flex-1">
                         <p className="mb-3 font-display text-3xl font-bold text-gold-light">{price(room.price, '/ night')}</p>
-                        <EnquiryForm subject={`Room enquiry: ${room.name}`} fields={[
-                            { name: 'name', label: 'Your name', required: true },
-                            { name: 'in', label: 'Check in', type: 'date', required: true },
-                            { name: 'out', label: 'Check out', type: 'date', required: true },
-                            { name: 'guests', label: 'Guests', type: 'number', required: true },
-                        ]} />
+                        <div className="flex flex-col gap-3">
+                            <ButtonLink href={resort.tel}>Call {resort.phone}</ButtonLink>
+                            <ButtonLink href={`/book?type=${room.slug}`} variant="outline">Check dates and book online</ButtonLink>
+                        </div>
                     </div>
                 </div>
             </div>
